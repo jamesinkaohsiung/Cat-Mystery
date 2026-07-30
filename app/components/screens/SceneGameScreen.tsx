@@ -14,6 +14,7 @@ import { normalizeLanguage } from "../../i18n/languages";
 import type { GameSettings } from "../../types/game";
 import type { CandidateMark, CaseV3, CellId, SceneGameSnapshot } from "../../types/scene";
 import { cellId } from "../../types/scene";
+import { playTone } from "../../lib/sound";
 
 const cycle=(mark:CandidateMark):CandidateMark=>mark==="unknown"?"excluded":mark==="excluded"?"possible":"unknown";
 const clueKind=(type:string)=>type==="relativeDirection"?"Direction":type.includes("Area")||type==="areaOccupancy"?"Room":type==="closerToVictim"?"Distance":type==="eitherOr"?"Either / Or":type==="sameArea"?"Relationship":"Evidence";
@@ -24,20 +25,21 @@ export function SceneGameScreen({mysteryCase,game,settings,onChange,onSolved,onH
  const snapshot=()=>({placements:{...game.placements},candidateMatrix:structuredClone(game.candidateMatrix)});
  const commit=(next:SceneGameSnapshot)=>onChange({...next,history:[...game.history.slice(-39),snapshot()],future:[]});
  const withAssistance=(next:SceneGameSnapshot)=>settings.reasoningAssistance==="assisted"?{...next,candidateMatrix:applySafeExclusions(mysteryCase,next)}:next;
- const select=(id:string)=>onChange({...game,selectedSuspectId:game.selectedSuspectId===id?null:id});
+ const sound=(cue:Parameters<typeof playTone>[0])=>settings.sound&&playTone(cue);
+ const select=(id:string)=>{sound("tap");onChange({...game,selectedSuspectId:game.selectedSuspectId===id?null:id})};
  const place=(target:CellId,suspectId=game.selectedSuspectId)=>{
   if(!suspectId)return false;
-  if(!placementObeysHardRules(mysteryCase,game.placements,suspectId,target)){setMessage(language==="zh-TW"?"這個位置不符合案件規則。":language==="ja"?"この場所は配置ルールに合いません。":"That spot breaks a placement rule.");return false}
-  commit(withAssistance({...game,placements:{...game.placements,[suspectId]:target},selectedSuspectId:null}));setMessage("");return true;
+  if(!placementObeysHardRules(mysteryCase,game.placements,suspectId,target)){sound("error");setMessage(language==="zh-TW"?"這個位置不符合案件規則。":language==="ja"?"この場所は配置ルールに合いません。":"That spot breaks a placement rule.");return false}
+  sound("place");commit(withAssistance({...game,placements:{...game.placements,[suspectId]:target},selectedSuspectId:null}));setMessage("");return true;
  };
- const remove=(suspectId:string)=>{const placements={...game.placements};delete placements[suspectId];commit(withAssistance({...game,placements}))};
+ const remove=(suspectId:string)=>{const placements={...game.placements};delete placements[suspectId];sound("remove");commit(withAssistance({...game,placements}))};
  const pointer=useScenePointerDrag({onDrop:(suspect,target)=>place(target,suspect),onReturn:remove,onCancel:()=>setMessage("")});
  const gestures=useSceneGestures({pan:(dx,dy)=>viewport.pan(dx,dy,{x:640,y:640},{x:640,y:640}),zoom:viewport.zoom});
  const mark=(suspectId:string,target:CellId)=>{const matrix=structuredClone(game.candidateMatrix);matrix[suspectId][target]=cycle(matrix[suspectId][target]);commit({...game,candidateMatrix:matrix})};
  const undo=()=>{const previous=game.history.at(-1);if(previous)onChange({...game,...previous,history:game.history.slice(0,-1),future:[snapshot(),...game.future]})};
  const redo=()=>{const next=game.future[0];if(next)onChange({...game,...next,history:[...game.history,snapshot()],future:game.future.slice(1)})};
- const check=()=>{if(Object.keys(game.placements).length<mysteryCase.suspects.length){setMessage(language==="zh-TW"?"還有貓咪尚未放入場景。":language==="ja"?"まだ配置されていない猫がいます。":"Some cats are still unplaced.");return}const wrong=wrongPlacements(mysteryCase,game);if(wrong.length){onChange({...game,mistakes:game.mistakes+1});setMessage(language==="zh-TW"?"有些路線與證詞不符，再檢查一次。":language==="ja"?"証言と合わない経路があります。":"Some routes conflict with the evidence. Take another look.");return}if(isSceneSolved(mysteryCase,game))onSolved(elapsed)};
- const hint=()=>{const level=Math.min(4,(game.hintsUsed%4)+1) as 1|2|3|4,result=getSceneHint(mysteryCase,game,level),next=settings.reasoningAssistance==="assisted"?{...result.game,candidateMatrix:applySafeExclusions(mysteryCase,result.game)}:result.game;onChange(next);setMessage(result.step.text[language])};
+ const check=()=>{if(Object.keys(game.placements).length<mysteryCase.suspects.length){sound("error");setMessage(language==="zh-TW"?"還有貓咪尚未放入場景。":language==="ja"?"まだ配置されていない猫がいます。":"Some cats are still unplaced.");return}const wrong=wrongPlacements(mysteryCase,game);if(wrong.length){sound("error");onChange({...game,mistakes:game.mistakes+1});setMessage(language==="zh-TW"?"有些路線與證詞不符，再檢查一次。":language==="ja"?"証言と合わない経路があります。":"Some routes conflict with the evidence. Take another look.");return}if(isSceneSolved(mysteryCase,game)){sound("complete");onSolved(elapsed)}};
+ const hint=()=>{const level=Math.min(4,(game.hintsUsed%4)+1) as 1|2|3|4,result=getSceneHint(mysteryCase,game,level),next=settings.reasoningAssistance==="assisted"?{...result.game,candidateMatrix:applySafeExclusions(mysteryCase,result.game)}:result.game;sound("hint");onChange(next);setMessage(result.step.text[language])};
  const tray=mysteryCase.suspects.filter(s=>!game.placements[s.id]);
  return <main className={`scene-game screen ${pointer.drag?.dragging?"is-dragging":""}`}>
   <div className="case-toolbar"><button onClick={onHome}><Home/> Save & Home</button><span>CASE {String(mysteryCase.caseNumber).padStart(3,"0")} · {mysteryCase.title[language]}</span><div><b>{Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</b><small>{game.mistakes} mistakes · {game.hintsUsed} hints</small></div></div>

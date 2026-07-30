@@ -45,6 +45,14 @@ describe("V3 scene logic core",()=>{
  it("evaluates every authored clue against its solution",()=>{
   for(const mysteryCase of casesV3)for(const clue of mysteryCase.constraints)expect(evaluateConstraint(clue,mysteryCase,mysteryCase.solution),clue.id).toBe(true);
  });
+ it("keeps narrative clue copy aligned with authored constraints",()=>{
+  const houseClue=casesV3[1].constraints.find(clue=>clue.id==="coco-tiger-different-room");
+  const archiveCount=casesV3[2].constraints.find(clue=>clue.id==="archive-count");
+  const eitherOr=casesV3[2].constraints.find(clue=>clue.id==="study-either-or");
+  expect(houseClue?.clue.en).toContain("different rooms");
+  expect(archiveCount?.clue.en).toContain("two witnesses");
+  expect(eitherOr?.clue.en).toContain("archives");
+ });
  it("never completes a wrong placement and completes the full solution",()=>{
   const mysteryCase=casesV3[0],game=createSceneGame(mysteryCase);
   const wrong={...game,placements:{...mysteryCase.solution,mimi:cellId(0,2)}};

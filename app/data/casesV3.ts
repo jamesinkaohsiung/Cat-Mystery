@@ -255,9 +255,9 @@ function makeCase(config: {
         suspectId: "mimi",
         tag: "north-window",
         clue: text(
-          "Mimi remembers the smell of fresh coffee nearby.",
-          "Mimi 記得自己身旁有剛煮好的咖啡香。",
-          "Mimi は近くで淹れたてのコーヒーの香りを覚えています。",
+          "Mimi's route passed directly beneath the café's north windows.",
+          "Mimi 的動線經過咖啡館北側窗戶正下方。",
+          "Mimi の動線はカフェ北側の窓のすぐ下を通りました。",
         ),
       },
       {
@@ -283,9 +283,9 @@ function makeCase(config: {
         otherId: "tiger",
         negated: true,
         clue: text(
-          "Luna and Milo heard the crash from the same room.",
-          "Luna 與 Milo 在同一個房間聽見碎裂聲。",
-          "Luna と Milo は同じ部屋で物音を聞きました。",
+          "Coco and Tiger heard the crash from different rooms.",
+          "Coco 與 Tiger 在不同房間聽見碎裂聲。",
+          "Coco と Tiger は別々の部屋で物音を聞きました。",
         ),
       },
       {
@@ -310,9 +310,9 @@ function makeCase(config: {
         areaId: "archives",
         count: 2,
         clue: text(
-          "Only one witness entered the locked archives.",
-          "只有一位目擊者進入上鎖書庫。",
-          "施錠書庫へ入った目撃者は一人だけでした。",
+          "Exactly two witnesses entered the locked archives.",
+          "正好有兩位目擊者進入上鎖書庫。",
+          "施錠書庫へ入った目撃者はちょうど二人でした。",
         ),
       },
       {
@@ -323,7 +323,7 @@ function makeCase(config: {
           type: "inArea",
           suspectId: "oreo",
           areaId: "archives",
-          clue: text("Oreo was in the study.", "Oreo 在書房。", "Oreo は書斎にいました。"),
+          clue: text("Oreo entered the archives.", "Oreo 進入了檔案區。", "Oreo は書庫へ入りました。"),
         },
         right: {
           id: "study-right",
@@ -333,9 +333,9 @@ function makeCase(config: {
           clue: text("Tiger was in the study.", "Tiger 在書房。", "Tiger は書斎にいました。"),
         },
         clue: text(
-          "Either Oreo or Tiger visited the quiet study—but not both.",
-          "Oreo 與 Tiger 其中一隻去過安靜書房，但不會同時成立。",
-          "Oreo か Tiger のどちらか一匹だけが静かな書斎を訪れました。",
+          "Either Oreo entered the archives or Tiger visited the quiet study—but not both.",
+          "Oreo 進入檔案區，或 Tiger 去過安靜書房；兩者只會成立一項。",
+          "Oreo が書庫へ入ったか、Tiger が静かな書斎を訪れたか、そのどちらか一方だけです。",
         ),
       },
       {

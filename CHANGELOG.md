@@ -10,6 +10,9 @@
 - Made the victim and legal, illegal, hover, possible, and excluded placement states visually distinct
 - Restored normal page scrolling; scene zoom now requires Ctrl + wheel or the dedicated controls
 - Added narrative case conclusions with a decisive-evidence recap
+- Reduced the board grid to interaction-only feedback so scene art remains visually dominant
+- Added gentle synthesized cues for selection, placement, removal, hints, mistakes, and case completion
+- Corrected authored multilingual evidence copy so room counts and either/or statements match their constraints
 - Preserved the independent V4 Solver, Editor, Validator, Replay, and Difficulty Analyzer
 
 ## 4.0.0
