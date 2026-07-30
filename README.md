@@ -1,81 +1,130 @@
-# Pawprint Parlor — Cat Mystery v3.1.0-rc.1
+# Cat Mystery · Puzzle Platform v4.0.0
 
-Version 3 replaces the former numeric Sudoku case flow with a scene-configuration
-logic game. Select a suspect, place the cat on a walkable scene cell, use the
-multilingual constraints and candidate marks, then check all placements. The
-culprit is derived from the only suspect sharing the victim's closed area.
+Cat Mystery is an original scene-based deduction game and puzzle-authoring
+platform. Players place every cat in a walkable scene cell, use fair constraints
+to eliminate impossible placements, and identify the only suspect who could
+share the victim's area.
 
-V3 core modules:
+Version 4 treats the puzzle system—not the React interface or artwork—as the
+project's primary asset. Every authored puzzle can be validated for
+satisfiability, uniqueness, clue coverage, redundancy, contradictions, logical
+difficulty, and zero-guess replay.
 
-- `app/types/scene.ts` — scene, case, constraint and snapshot schemas
-- `app/engine/sceneConstraints.ts` — pure constraint and placement evaluation
-- `app/engine/sceneSolver.ts` — unique-solution solver and culprit derivation
-- `app/engine/sceneValidator.ts` — offline case validation report
-- `app/engine/hintEngine.ts` — four-level scene hints
-- `app/data/casesV3.ts` — three localized, deterministic cases
+## Play and author
 
-V2 saves are read from `pawprint-parlor-save-v2`. Settings, collection unlocks,
-completed cases and best records are retained; the incompatible active Sudoku
-game is safely cleared and saved as V3.
+- Game: `/`
+- Puzzle Authoring Platform: `/editor`
 
-V3.1 adds pointer-event dragging, bounded zoom/pan, Manual and Assisted
-reasoning, solver-proven hints, richer constraints, and Playwright validation.
-Run `npm run test:e2e` after installing Chromium with
-`npx playwright install chromium`.
+The editor is an independent surface. It does not replace or couple itself to
+the player-facing game UI.
 
-Pawprint Parlor is an original cozy cat mystery game. Players solve a uniquely generated Sudoku board, unlock witness notes, and identify the correct cat, location, and item through elimination.
+## V4 architecture
 
-Project version: **v2.0.0**
+The dependency direction is deliberately one-way:
 
-All characters, stories, interface artwork, illustrations, and game text are original to this project. No artwork, text, code, or protected material from another commercial game is included.
+```text
+React Editor / Game UI / Journal / Storage / Themes
+                         ↓
+                   Puzzle Core
+      types → recursive evaluator → solver → analyzer
+```
 
-## Gameplay
+`app/platform/core` imports no React, browser storage, animation, sound, or UI
+modules.
 
-1. Choose an unlocked case or begin a new investigation.
-2. Complete the 9×9 Sudoku board.
-3. Read the unlocked witness notes.
-4. Mark cats, places, and objects as possible or excluded.
-5. Submit a WHO, WHERE, and WHAT deduction.
-6. Earn up to three stars and unlock the next case.
+- `app/platform/core/types.ts` — Puzzle v4 schema, composable constraint AST,
+  Explain Tree, replay step, profile, issue, and coverage contracts
+- `app/platform/core/evaluator.ts` — recursive `And`, `Or`, `Not`, and
+  registry-backed predicate evaluation
+- `app/platform/core/solver.ts` — valid placements, unique solution,
+  explainable hint, replay steps, and logical profile
+- `app/platform/core/analyzer.ts` — coverage, contradiction, non-unique, and
+  redundant-clue analysis
+- `app/platform/core/adapter.ts` — backward-compatible V3 → V4 adapter
+- `app/platform/editor` — client-side authoring UI and editable skeleton
+  generator
+- `app/platform/assets` — stable semantic asset registry
+- `app/platform/themes` — puzzle-independent visual theme mappings
+- `app/platform/journal` — player-authored notes kept outside Solver input
+- `app/platform/analytics` — local-only, non-personal reasoning metrics
 
-## Main features
+## Composable constraints
 
-- Ten original story cases with reproducible Sudoku and clue seeds
-- Easy, Medium, Hard, and Expert Sudoku
-- Unique-solution Sudoku generation
-- Notes, candidates, undo, redo, hint, keyboard, and touch input
-- Data-driven cats, locations, items, clues, and cases
-- Sequential case unlocking and best-result tracking
-- One, two, and three-star case ratings
-- Cat collection with profiles and unlock conditions
-- Versioned device-local save data with V1 migration
-- Sound, music, animation, and language preferences
-- Responsive layouts for desktop, tablet, and mobile
-- Friendly error recovery and asset fallbacks
+Puzzle JSON stores recursive expressions rather than UI-specific conditions:
 
-## Technology
+```json
+{
+  "kind": "and",
+  "children": [
+    {
+      "kind": "predicate",
+      "operator": "relativeDirection",
+      "args": { "subjectId": "mimi", "otherId": "milo", "direction": "north" }
+    },
+    {
+      "kind": "not",
+      "child": {
+        "kind": "predicate",
+        "operator": "sameArea",
+        "args": { "subjectId": "mimi", "otherId": "tiger" }
+      }
+    }
+  ]
+}
+```
 
-- React 19
-- TypeScript
-- Next.js with Vinext and Vite
-- Tailwind CSS
-- Framer Motion
-- Lucide icons
-- Vitest and Testing Library
-- JSON content data
-- LocalStorage persistence
-- Vercel-compatible production output
+The Editor exposes structured controls for current predicate types plus
+`Not(…)`, `And(…)`, and exclusive `Either Or(…)` composition. Authors do not
+need to hand-edit JSON.
 
-Node.js 22.13 or newer is required.
+## Explain, replay, and difficulty
+
+Hints return an Explain Tree containing:
+
+- Reason
+- Constraint reference
+- Evidence
+- Affected candidates
+
+The Solver Visualizer reuses these deduction steps for previous, next, automatic,
+slow, normal, and fast replay. Difficulty is a profile of weighted logical
+techniques and step counts, with explicit guess and backtracking counts, rather
+than an author-entered label.
+
+## Authoring workflow
+
+1. Open `/editor` and create an editable scene skeleton or import Puzzle v4 JSON.
+2. Paint room, wall, door, walkable, blocked, victim, and spawn semantics.
+3. Add structured constraints and compose them when needed.
+4. Review uniqueness, contradictions, coverage, redundancy, and difficulty.
+5. Inspect the complete solver replay and Explain Tree.
+6. Export JSON only after the quality report is acceptable.
+
+The skeleton generator intentionally does not claim to produce a finished,
+high-quality case. Future AI generation can produce the same `PuzzleDefinition`
+input, but no AI generator is implemented in V4.
+
+## Detective Journal
+
+Journal data supports suspect notes, room notes, relationships, evidence-oriented
+notes, and personal memo fields. It is stored under a separate LocalStorage key
+and never enters the Solver or changes a puzzle result.
+
+## Asset and theme systems
+
+Puzzle data references semantic asset IDs such as `chair_wood_01`. Themes map
+those IDs to theme-specific visuals. The same logical puzzle can therefore use
+Cat Café, Haunted Mansion, or Winter Village presentation without rewriting its
+constraints or solution.
 
 ## Local development
+
+Node.js 22.13 or newer is required.
 
 ```powershell
 npm install
 npm run dev
 ```
-
-Open the local URL printed by the development server.
 
 ## Validation
 
@@ -83,71 +132,38 @@ Open the local URL printed by the development server.
 npm test
 npm run lint
 npm run typecheck
+npm run test:e2e
 npx next build
 npm run build
 ```
 
-`npx next build` verifies the Vercel output. `npm run build` verifies the Vinext/Vite output retained by the project.
+Install the Playwright browser once when needed:
 
-## Vercel deployment
+```powershell
+npx playwright install chromium
+```
+
+## Vercel
 
 1. Push the repository to a Git provider.
-2. Import the repository in Vercel.
+2. Import it into Vercel.
 3. Keep the detected framework as Next.js.
-4. Vercel reads `vercel.json` and runs `next build`.
-5. No environment variables or database services are required.
+4. Vercel reads `vercel.json` and runs the configured production build.
 
-All game progress is stored in the player's browser. Deploying a new release does not provide cross-device synchronization.
+No database or environment variable is required. Game, Editor, Journal, and
+analytics persistence are device-local.
 
-## Data locations
+## Persistence
 
-- Cats: `app/data/cats.json`
-- Cases: `app/data/cases.json`
-- Locations: `app/data/locations.json`
-- Items: `app/data/items.json`
-- Clue templates: `app/data/clues.json`
-- Difficulty thresholds: `app/data/difficulty.json`
+- Game save: `pawprint-parlor-save-v3`
+- Puzzle Editor draft: `cat-mystery-puzzle-editor-v4`
+- Detective Journal: `cat-mystery-journal-v1:<puzzle-id>`
 
-The TypeScript contracts are defined in `app/types/game.ts`.
+All reads use guarded parsing and safe fallback values. Export Puzzle JSON before
+clearing browser data if an authoring draft must be retained.
 
-## Adding a cat
+## Quality standard
 
-1. Add a unique entry to `app/data/cats.json`.
-2. Provide every `CatProfile` field, including a stable `id`, profile data, theme color, icon, and unlock requirement.
-3. Use a public-relative portrait path or leave `portrait` empty to use the built-in icon fallback.
-4. Add the cat ID to applicable case `cats` arrays.
-5. Run the complete validation commands.
-
-Do not rename an existing cat ID after release because saved collection data references it.
-
-## Adding a case
-
-1. Add an entry to `app/data/cases.json` that satisfies `MysteryCase`.
-2. Use the next stable case ID and number.
-3. Reference valid cat, location, and item IDs.
-4. Set explicit `sudokuSeed` and `clueSeed` values.
-5. Set the previous case as the unlock requirement when the case is sequential.
-6. Add original introduction, success, and failure text.
-7. Run the complete test suite to verify uniqueness, clues, and unlock behavior.
-
-Existing case answers and seeds should remain stable after release so saved and replayed cases stay reproducible.
-
-## Save format
-
-The current LocalStorage key is `pawprint-parlor-save-v2`, with `saveVersion: 2`.
-
-The save contains:
-
-- Active case and active Sudoku snapshot
-- Completed-case records
-- Best times and star ratings
-- Unlocked cats
-- Settings
-- Achievements
-- Last-played timestamp
-
-The storage service is implemented in `app/services/storageService.ts`. It migrates valid `pawprint-parlor-save-v1` data and falls back to safe defaults when stored JSON is missing, corrupt, unavailable, or unwritable.
-
-## Original assets
-
-The main illustration is stored at `public/cat-detectives.png`. Runtime code references assets using public-relative paths only.
+A publishable case should be reasonable, verifiable, explainable,
+single-solution, single-culprit, free of hidden rules, and solvable without
+guessing. Visual polish must never weaken those properties.

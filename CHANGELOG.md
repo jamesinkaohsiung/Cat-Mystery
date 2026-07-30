@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.0.0
+
+- Added an independent Puzzle Authoring Platform at `/editor`
+- Added a pure V4 Puzzle Core with a recursive, composable Constraint AST
+- Added V3 compatibility adapters without changing existing case solutions
+- Added Explain Trees with evidence and affected-candidate output for hints
+- Added solver-derived replay steps and logical difficulty profiles
+- Added uniqueness, contradiction, redundant-clue, and coverage analyzers
+- Added visual Scene and Constraint editing with Puzzle v4 JSON import/export
+- Added editable case skeleton generation without automated answer authoring
+- Added semantic Asset Registry and puzzle-independent Theme System
+- Added a Solver-independent Detective Journal and local-only analytics boundary
+- Added unit, GUI, persistence, replay, analyzer, and responsive browser tests
+- Fixed Editor SSR hydration when a LocalStorage draft already exists
+
 ## 3.1.0-rc.1
 
 - Added pointer-event cat dragging with touch-safe cancellation and tray removal

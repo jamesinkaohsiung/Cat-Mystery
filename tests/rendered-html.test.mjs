@@ -3,8 +3,9 @@ import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 test("release metadata and application shell are configured", async () => {
-  const [page, layout, packageJson, vercel] = await Promise.all([
+  const [page, editorPage, layout, packageJson, vercel] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/editor/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../package.json", import.meta.url), "utf8"),
     readFile(new URL("../vercel.json", import.meta.url), "utf8"),
@@ -13,7 +14,9 @@ test("release metadata and application shell are configured", async () => {
   assert.match(page, /<ErrorBoundary><AppShell \/><\/ErrorBoundary>/);
   assert.match(page, /Pawprint Parlor/);
   assert.match(layout, /title:\s*"Pawprint Parlor"/);
-  assert.match(packageJson, /"version":\s*"3\.1\.0-rc\.1"/);
+  assert.match(editorPage, /PuzzleEditorPage/);
+  assert.match(editorPage, /<EditorClient \/>/);
+  assert.match(packageJson, /"version":\s*"4\.0\.0"/);
   assert.match(vercel, /"framework":\s*"nextjs"/);
   assert.match(vercel, /"buildCommand":\s*"next build"/);
   assert.doesNotMatch(`${page}${layout}`, /codex-preview|SkeletonPreview|Your site is taking shape/i);

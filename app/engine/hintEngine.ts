@@ -1,6 +1,8 @@
 import type { CaseV3, CellId, HintStep, SceneGameSnapshot } from "../types/scene";
 import { cellId } from "../types/scene";
 import { solveScene } from "./sceneSolver";
+import { adaptCaseV3 } from "../platform/core/adapter";
+import { nextHint } from "../platform/core/solver";
 const text=(en:string,zh:string,ja:string)=>({en,"zh-TW":zh,ja});
 export function getSceneHint(mysteryCase:CaseV3,game:SceneGameSnapshot,requested:1|2|3|4){
  const solutions=solveScene(mysteryCase,512,game.placements),fallback=mysteryCase.hintSteps.find(step=>step.level===1)??{level:1 as const,text:text("Review the remaining clues.","重新查看剩餘線索。","残りの手がかりを見直しましょう。")};
@@ -17,5 +19,6 @@ export function getSceneHint(mysteryCase:CaseV3,game:SceneGameSnapshot,requested
  const next={...game,hintsUsed:game.hintsUsed+1};
  if(step.level===3&&step.suspectId&&step.cellId){const matrix=structuredClone(game.candidateMatrix);matrix[step.suspectId][step.cellId]="excluded";next.candidateMatrix=matrix}
  if(step.level===4&&step.suspectId&&step.cellId)next.placements={...game.placements,[step.suspectId]:step.cellId};
- return {step,game:next,proof:{solutionCount:solutions.length}};
+ const explained=nextHint(adaptCaseV3(mysteryCase),game.placements);
+ return {step,game:next,proof:{solutionCount:solutions.length,explain:explained?.reason??null}};
 }
