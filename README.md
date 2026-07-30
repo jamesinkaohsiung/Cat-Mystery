@@ -1,4 +1,4 @@
-# Pawprint Parlor — Cat Mystery v3.0.0
+# Pawprint Parlor — Cat Mystery v3.1.0-rc.1
 
 Version 3 replaces the former numeric Sudoku case flow with a scene-configuration
 logic game. Select a suspect, place the cat on a walkable scene cell, use the
@@ -17,6 +17,11 @@ V3 core modules:
 V2 saves are read from `pawprint-parlor-save-v2`. Settings, collection unlocks,
 completed cases and best records are retained; the incompatible active Sudoku
 game is safely cleared and saved as V3.
+
+V3.1 adds pointer-event dragging, bounded zoom/pan, Manual and Assisted
+reasoning, solver-proven hints, richer constraints, and Playwright validation.
+Run `npm run test:e2e` after installing Chromium with
+`npx playwright install chromium`.
 
 Pawprint Parlor is an original cozy cat mystery game. Players solve a uniquely generated Sudoku board, unlock witness notes, and identify the correct cat, location, and item through elimination.
 

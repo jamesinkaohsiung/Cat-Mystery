@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0-rc.1
+
+- Added pointer-event cat dragging with touch-safe cancellation and tray removal
+- Added bounded scene zoom, pan, coordinate transforms and responsive view controls
+- Added Manual and Assisted reasoning modes with persisted safe exclusions
+- Deepened Cases 002 and 003 to 18 and 24 multilingual constraints
+- Added dynamic, solver-proven Level 3 and Level 4 hints
+- Expanded puzzle validation with coverage, parity, effectiveness and redundancy signals
+- Added Playwright desktop, mobile and eight-viewport browser validation
+
 ## 3.0.0
 
 - Rebuilt the case gameplay around variable-size overhead scene boards

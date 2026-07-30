@@ -67,6 +67,7 @@ export type GameSettings = {
   music: boolean;
   animations: boolean;
   language: "en" | "zh-TW" | "ja";
+  reasoningAssistance?: "manual" | "assisted";
 };
 export type CaseCompletion = {
   completedAt: string;

@@ -21,7 +21,7 @@ import { SceneGameScreen } from "./screens/SceneGameScreen";
 type Screen="home"|"new"|"cases"|"intro"|"game"|"complete"|"collection"|"settings"|"credits";
 export default function AppShell(){
  const {t}=useTranslation(),[save,setSave]=useState<SaveData|null>(null),[screen,setScreen]=useState<Screen>("home"),[selectedId,setSelectedId]=useState("case-001"),[completion,setCompletion]=useState<CaseCompletion|null>(null);
- useEffect(()=>{queueMicrotask(()=>void(async()=>{await i18nReady;const loaded=loadSave(),language=normalizeLanguage(loaded.settings.language);await i18n.changeLanguage(language);setSave({...loaded,settings:{...loaded.settings,language}})})())},[]);
+ useEffect(()=>{queueMicrotask(()=>void(async()=>{await i18nReady;const loaded=loadSave(),language=normalizeLanguage(loaded.settings.language);await i18n.changeLanguage(language);setSave({...loaded,settings:{...loaded.settings,language}});if(loaded.activeSceneGame&&loaded.activeCaseId){setSelectedId(loaded.activeCaseId);setScreen("game")}})())},[]);
  useEffect(()=>{if(save)saveProgress(save)},[save]);
  if(!save)return <div className="loading">🐾 {t("loading.opening")}</div>;
  const language=normalizeLanguage(i18n.language),selected=getCaseV3(selectedId)??casesV3[0],completed=Object.keys(save.completedCases);

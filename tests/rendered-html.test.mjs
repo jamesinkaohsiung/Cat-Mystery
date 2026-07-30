@@ -13,7 +13,7 @@ test("release metadata and application shell are configured", async () => {
   assert.match(page, /<ErrorBoundary><AppShell \/><\/ErrorBoundary>/);
   assert.match(page, /Pawprint Parlor/);
   assert.match(layout, /title:\s*"Pawprint Parlor"/);
-  assert.match(packageJson, /"version":\s*"3\.0\.0"/);
+  assert.match(packageJson, /"version":\s*"3\.1\.0-rc\.1"/);
   assert.match(vercel, /"framework":\s*"nextjs"/);
   assert.match(vercel, /"buildCommand":\s*"next build"/);
   assert.doesNotMatch(`${page}${layout}`, /codex-preview|SkeletonPreview|Your site is taking shape/i);

@@ -5,9 +5,9 @@ import { normalizeLanguage } from "../i18n/languages";
 export const SAVE_KEY = "pawprint-parlor-save-v3";
 const V2_KEY = "pawprint-parlor-save-v2";
 const LEGACY_KEY = "pawprint-parlor-save-v1";
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
-export const defaultSettings: GameSettings = { sound: true, music: true, animations: true, language: "en" };
+export const defaultSettings: GameSettings = { sound: true, music: true, animations: true, language: "en", reasoningAssistance:"manual" };
 export const createDefaultSave = (): SaveData => ({
   saveVersion: SAVE_VERSION,
   activeCaseId: null,
@@ -40,9 +40,9 @@ export const loadSave = (): SaveData => {
     const current = localStorage.getItem(SAVE_KEY);
     if (current) {
       const parsed = JSON.parse(current) as Partial<SaveData>;
-      if (parsed.saveVersion === SAVE_VERSION) {
+      if (parsed.saveVersion === SAVE_VERSION || parsed.saveVersion === 3) {
         const settings = { ...defaultSettings, ...parsed.settings };
-        return { ...createDefaultSave(), ...parsed, settings: { ...settings, language: normalizeLanguage(settings.language) } };
+        return { ...createDefaultSave(), ...parsed, saveVersion:SAVE_VERSION, settings: { ...settings, language: normalizeLanguage(settings.language),reasoningAssistance:settings.reasoningAssistance==="assisted"?"assisted":"manual" } };
       }
     }
     const v2 = localStorage.getItem(V2_KEY);

@@ -10,7 +10,7 @@ describe("versioned storage", () => {
   it("safely clears an incompatible V1 active board", () => {
     const game=createCaseGame((casesData as MysteryCase[])[0]);
     const migrated=migrateLegacySave(game);
-    expect(migrated.saveVersion).toBe(3);
+    expect(migrated.saveVersion).toBe(4);
     expect(migrated.activeGame).toBeNull();
     expect(migrated.activeSceneGame).toBeNull();
   });
@@ -19,10 +19,18 @@ describe("versioned storage", () => {
     expect(loadSave()).toEqual(createDefaultSave());
   });
   it("fills missing settings with safe defaults", () => {
-    localStorage.setItem(SAVE_KEY,JSON.stringify({saveVersion:3,settings:{sound:false}}));
+    localStorage.setItem(SAVE_KEY,JSON.stringify({saveVersion:4,settings:{sound:false}}));
     const save=loadSave();
     expect(save.settings.sound).toBe(false);
     expect(save.settings.music).toBe(true);
+  });
+  it("migrates V3 fields and defaults reasoning assistance without losing scene progress",()=>{
+    const scene={version:3,caseId:"case-001",placements:{mimi:"r0c1"},candidateMatrix:{},selectedSuspectId:null,history:[],future:[],startedAt:1,mistakes:0,hintsUsed:0};
+    localStorage.setItem(SAVE_KEY,JSON.stringify({...createDefaultSave(),saveVersion:3,activeCaseId:"case-001",activeSceneGame:scene,settings:{sound:true,music:true,animations:true,language:"en"}}));
+    const save=loadSave();
+    expect(save.saveVersion).toBe(4);
+    expect(save.activeSceneGame?.placements.mimi).toBe("r0c1");
+    expect(save.settings.reasoningAssistance).toBe("manual");
   });
   it("returns defaults when no current or legacy save exists", () => {
     expect(loadSave()).toEqual(createDefaultSave());

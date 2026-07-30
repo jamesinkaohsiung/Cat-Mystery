@@ -30,10 +30,10 @@ describe("i18n",()=>{
   it("updates the entire React UI immediately from English to Traditional Chinese to Japanese",async()=>{
     render(<GameI18nProvider><Harness/></GameI18nProvider>);
     expect(screen.getByText("Make the parlor yours")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox"),{target:{value:"zh-TW"}});
+    fireEvent.change(screen.getByLabelText("Language"),{target:{value:"zh-TW"}});
     await screen.findByText("打造你的偵探館");
     expect(screen.getByText("新遊戲")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox"),{target:{value:"ja"}});
+    fireEvent.change(screen.getByLabelText("語言"),{target:{value:"ja"}});
     await screen.findByText("探偵館をあなた好みに");
     expect(screen.getByText("ニューゲーム")).toBeTruthy();
     await waitFor(()=>expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).settings.language).toBe("ja"));

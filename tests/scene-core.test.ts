@@ -21,6 +21,16 @@ describe("V3 scene logic core",()=>{
   expect(report.culpritId).toBe(mysteryCase.culpritId);
   expect(solveScene(mysteryCase,2)).toEqual([mysteryCase.solution]);
   expect(findCulprit(mysteryCase,mysteryCase.solution)).toBe(mysteryCase.culpritId);
+  expect(mysteryCase.constraints.every(clue=>clue.clue.en&&clue.clue["zh-TW"]&&clue.clue.ja)).toBe(true);
+ });
+ it("meets V3.1 clue count and constraint coverage targets",()=>{
+  expect(casesV3[0].constraints.length).toBeGreaterThanOrEqual(10);
+  expect(casesV3[1].constraints.length).toBeGreaterThanOrEqual(14);
+  expect(casesV3[1].constraints.length).toBeLessThanOrEqual(18);
+  expect(new Set(casesV3[1].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(6);
+  expect(casesV3[2].constraints.length).toBeGreaterThanOrEqual(18);
+  expect(casesV3[2].constraints.length).toBeLessThanOrEqual(24);
+  expect(new Set(casesV3[2].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(8);
  });
  it("rejects blocked, occupied, same-row and same-column placements",()=>{
   const mysteryCase=casesV3[0];
@@ -43,6 +53,7 @@ describe("V3 scene logic core",()=>{
  it("level four hint only places the authored correct suspect",()=>{
   const mysteryCase=casesV3[0],result=getSceneHint(mysteryCase,createSceneGame(mysteryCase),4);
   expect(result.game.placements.mimi).toBe(mysteryCase.solution.mimi);
+  expect(result.proof.solutionCount).toBe(1);
  });
  it("serializes placements and candidate marks for reload recovery",()=>{
   const mysteryCase=casesV3[0],game=createSceneGame(mysteryCase);

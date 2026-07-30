@@ -44,3 +44,8 @@ next-env.d.ts
 /.npm-cache/
 .dev-log.txt
 dev-server.log
+e2e-server.log
+/test-results/
+/playwright-report/
+/.vs/
+debug.log
