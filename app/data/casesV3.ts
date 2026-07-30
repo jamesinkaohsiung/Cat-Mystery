@@ -1,46 +1,483 @@
 import catsData from "./cats.json";
 import type { CatProfile } from "../types/game";
-import type { CaseV3, Constraint, LocalizedText, SceneArea, SceneCell, Suspect } from "../types/scene";
+import type {
+  CaseV3,
+  Constraint,
+  LocalizedText,
+  SceneArea,
+  SceneCell,
+  SceneObject,
+  Suspect,
+} from "../types/scene";
 import { cellId } from "../types/scene";
-const cats=catsData as CatProfile[];
-const text=(en:string,zh:string,ja:string):LocalizedText=>({en,"zh-TW":zh,ja});
-const areas:SceneArea[]=[
- {id:"west",name:text("West Room","西側房間","西の部屋"),closed:true,color:"#f7d9c4"},
- {id:"center",name:text("Main Hall","中央大廳","中央ホール"),closed:true,color:"#f8edcf"},
- {id:"east",name:text("East Room","東側房間","東の部屋"),closed:true,color:"#d9ead3"},
-];
-const makeSuspects=(count:number):Suspect[]=>cats.slice(0,count).map(cat=>({id:cat.id,name:text(cat.name,cat.name,cat.name),emoji:cat.emoji||"🐱",color:cat.themeColor,attributes:{color:cat.color,personality:[cat.personality.toLowerCase()]}}));
-function makeCase(id:string,caseNumber:number,size:number,count:number,difficulty:CaseV3["difficulty"],title:LocalizedText,description:LocalizedText,solutionColumns:number[],sceneName:string):CaseV3{
- const suspects=makeSuspects(count),victimCell=cellId(size-1,0),solution=Object.fromEntries(suspects.map((suspect,index)=>[suspect.id,cellId(index,solutionColumns[index])]));
- const cells:SceneCell[]=[];
- for(let row=0;row<size;row++)for(let column=0;column<size;column++){
-  const areaId=column<2?"west":column<size-2?"center":"east",wall=column===0&&row>0&&row<size-1;
-  cells.push({row,column,tileType:wall?"wall":row===size-1&&column===0?"carpet":column===size-1?"shelf":column===0?"counter":"floor",areaId,walkable:!wall,objectIds:[],tags:[row===size-1&&column===0?"carpet":"floor"],...(row===size-1&&column===0?{victimId:"victim"}:{})});
- }
- const constraints:Constraint[]=suspects.flatMap((suspect,index)=>[
-  {id:`${suspect.id}-row`,type:"inRow",suspectId:suspect.id,row:index,clue:text(`${suspect.name.en} was in row ${index+1}.`,`${suspect.name.en} 在第 ${index+1} 列。`,`${suspect.name.en}は${index+1}行目にいました。`)},
-  {id:`${suspect.id}-column`,type:"inColumn",suspectId:suspect.id,column:solutionColumns[index],clue:text(`${suspect.name.en} was in column ${solutionColumns[index]+1}.`,`${suspect.name.en} 在第 ${solutionColumns[index]+1} 欄。`,`${suspect.name.en}は${solutionColumns[index]+1}列目にいました。`)},
- ]);
- const add=(constraint:Constraint)=>constraints.push(constraint);
- if(caseNumber>=2){
-  add({id:"pair-diagonal",type:"besideSuspect",subjectId:"milo",otherId:"luna",diagonal:true,clue:text("Milo was diagonally beside Luna.","Milo 與 Luna 對角相鄰。","MiloはLunaの斜め隣でした。")});
-  add({id:"pair-same-area",type:"sameArea",subjectId:"milo",otherId:"luna",clue:text("Milo and Luna shared a room.","Milo 與 Luna 在同一房間。","MiloとLunaは同じ部屋でした。")});
-  add({id:"center-count",type:"areaOccupancy",areaId:"center",count:caseNumber===2?3:4,clue:text(`Exactly ${caseNumber===2?3:4} cats were in the main hall.`,`中央大廳正好有 ${caseNumber===2?3:4} 隻貓。`,`中央ホールには${caseNumber===2?3:4}匹いました。`)});
-  add({id:"mimi-counter",type:"besideObject",suspectId:"mimi",objectType:"counter",clue:text("Mimi was beside the counter.","Mimi 在櫃台旁。","Mimiはカウンターの隣でした。")});
-  add({id:"exclusive-rooms",type:"eitherOr",left:{id:"either-left",type:"inArea",suspectId:"mimi",areaId:"west",clue:text("Mimi west","Mimi 西側","Mimi 西側")},right:{id:"either-right",type:"inArea",suspectId:"coco",areaId:"west",clue:text("Coco west","Coco 西側","Coco 西側")},clue:text("Either Mimi was west or Coco was west, but not both.","Mimi 在西側或 Coco 在西側，但不可同時成立。","MimiかCocoのどちらか一方だけが西側にいました。")});
-  add({id:"mimi-north-milo",type:"relativeDirection",subjectId:"mimi",otherId:"milo",direction:"north",clue:text("Mimi was farther north than Milo.","Mimi 比 Milo 更北。","MimiはMiloより北にいました。")});
- }
- if(caseNumber===3){
-  add({id:"mimi-alone",type:"aloneInArea",suspectId:"mimi",clue:text("Mimi was alone in the west room.","Mimi 單獨在西側房間。","Mimiは西の部屋に一人でした。")});
-  add({id:"luna-closer",type:"closerToVictim",subjectId:"luna",otherId:"milo",clue:text("Luna was closer to the victim than Milo.","Luna 比 Milo 更靠近受害者。","LunaはMiloより被害者の近くでした。")});
-  add({id:"thoughtful-west",type:"attributeInArea",attribute:"personality",value:"thoughtful",areaId:"west",count:1,clue:text("Exactly one thoughtful cat was in the west room.","西側房間正好有一隻細心的貓。","西の部屋には思慮深い猫が1匹いました。")});
-  add({id:"oreo-not-tiger-room",type:"sameArea",subjectId:"oreo",otherId:"tiger",negated:true,clue:text("Oreo was not in Tiger's room.","Oreo 不在 Tiger 的房間。","OreoはTigerと別の部屋でした。")});
- }
- return {id,version:3,caseNumber,title,description,difficulty,scene:{rows:size,columns:size,cells,areas,objects:[{id:"counter",type:"counter",cellId:cellId(0,0),name:text("Counter","櫃台","カウンター")},{id:"shelf",type:"shelf",cellId:cellId(size-1,size-1),name:text("Shelf","書架","棚")}],backgroundAsset:sceneName},suspects,victim:{id:"victim",name:text("Tuna","鮪魚","ツナ"),emoji:"🐟",cellId:victimCell},constraints,solution,culpritId:suspects[0].id,hintSteps:[{level:1,text:text("Start with the row clues.","先查看列位置線索。","行の手がかりから始めましょう。")},{level:2,text:text("Compare each cat's row and column.","比較每隻貓的列與欄。","猫ごとの行と列を比べましょう。")},{level:3,text:text("Mimi cannot be placed outside row 1.","Mimi 不可能在第一列以外。","Mimiは1行目以外には置けません。"),suspectId:"mimi"},{level:4,text:text("Mimi belongs in the marked west-room cell.","Mimi 位於西側房間的指定格。","Mimiは西の部屋の指定マスです。"),suspectId:"mimi",cellId:solution.mimi}],successText:text("Only Mimi shared the victim's closed room.","只有 Mimi 與受害者單獨位於同一封閉房間。","被害者と同じ閉じた部屋にいたのはMimiだけでした。"),unlockRequirement:caseNumber===1?{type:"default"}:{type:"completeCase",caseId:`case-${String(caseNumber-1).padStart(3,"0")}`},rewards:[{catId:suspects.at(-1)?.id}]};
+
+const cats = catsData as CatProfile[];
+const text = (en: string, zh: string, ja: string): LocalizedText => ({
+  en,
+  "zh-TW": zh,
+  ja,
+});
+
+const sceneCopy = {
+  cafe: {
+    title: text("The Vanished Tuna", "消失的鮪魚", "消えたマグロ"),
+    description: text(
+      "The café doors had only just opened when the special tuna plate vanished. Rebuild everyone’s route through the café and discover who reached the evidence first.",
+      "貓咖才剛開門，今日限定的鮪魚餐盤就消失了。請還原每隻貓在店裡的動線，找出最先接近現場的嫌疑貓。",
+      "カフェの開店直後、特製マグロプレートが消えました。みんなの店内での動きを復元し、最初に現場へ近づいた猫を見つけましょう。",
+    ),
+    ending: text(
+      "Coco followed the pastry scent toward the windows, while every other route crossed farther south. That leaves Mimi as the only cat who could have reached the tuna before opening.",
+      "Coco 沿著甜點香氣走向窗邊，其他貓的動線都在更南側交錯。只有 Mimi 能在開門前抵達鮪魚餐盤。",
+      "Coco はお菓子の香りを追って窓辺へ向かい、ほかの猫の動線はさらに南で交差していました。開店前にマグロへ届いたのは Mimi だけです。",
+    ),
+  },
+  house: {
+    title: text("The Midnight Crash", "午夜的碎裂聲", "真夜中の物音"),
+    description: text(
+      "A flowerpot fell in the family home just after midnight. The cats remember who passed each room—but no one saw the moment it happened.",
+      "午夜過後，家中的花盆突然摔落。貓咪們記得彼此經過哪些房間，卻沒有人看見事發瞬間。",
+      "真夜中、家の植木鉢が落ちました。猫たちは誰がどの部屋を通ったか覚えていますが、その瞬間を見た者はいません。",
+    ),
+    ending: text(
+      "The room order and crossed routes place Mimi alone on the living-room side of the broken pot. The crash was an accident—but the pawprints were hers.",
+      "房間順序與交叉動線證明，只有 Mimi 位於碎花盆的客廳側。這是一場意外，但現場的腳印確實屬於她。",
+      "部屋の順序と交差する動線から、割れた鉢のリビング側にいたのは Mimi だけ。事故でしたが、足跡は彼女のものでした。",
+    ),
+  },
+  library: {
+    title: text("The Silent Bookmark", "寂靜書庫的書籤", "静かな書庫のしおり"),
+    description: text(
+      "A rare brass bookmark disappeared between the final bell and closing time. Seven quiet witnesses left only relationships, distances, and room counts behind.",
+      "閉館鐘響後，一枚珍貴的黃銅書籤不見了。七位安靜的目擊者只留下彼此位置、距離與房間數量的線索。",
+      "閉館の鐘から戸締まりまでの間に、貴重な真鍮のしおりが消えました。七人の目撃者が残したのは位置関係、距離、部屋の人数だけです。",
+    ),
+    ending: text(
+      "The archive count, the either-or statement, and the complete north–west ordering leave one route untouched: Mimi reached the evidence table alone.",
+      "書庫人數、二選一證詞與完整的南北東西順序交叉後，只剩一條可能動線：Mimi 獨自抵達了證物桌。",
+      "書庫の人数、二者択一の証言、南北と東西の順序を重ねると、残る経路は一つ。Mimi だけが証拠の机へ到達しました。",
+    ),
+  },
+};
+
+const themeAreas: Record<"cafe" | "house" | "library", SceneArea[]> = {
+  cafe: [
+    { id: "evidence", name: text("Evidence Spot", "案發位置", "証拠地点"), closed: true, color: "#f7b7a3" },
+    { id: "counter", name: text("Coffee Counter", "咖啡吧台", "コーヒーカウンター"), closed: true, color: "#f2c98d" },
+    { id: "window", name: text("Window Seats", "窗邊座位", "窓辺の席"), closed: true, color: "#f5dda4" },
+    { id: "play", name: text("Cat Play Corner", "貓咪遊戲角", "猫の遊び場"), closed: true, color: "#c9d8a5" },
+    { id: "lounge", name: text("Sunlit Lounge", "日光休息區", "日だまりラウンジ"), closed: true, color: "#efd4b6" },
+    { id: "courtyard", name: text("Leafy Courtyard", "綠意庭院", "緑の中庭"), closed: true, color: "#aecb91" },
+  ],
+  house: [
+    { id: "evidence", name: text("Evidence Spot", "案發位置", "証拠地点"), closed: true, color: "#f7b7a3" },
+    { id: "bathroom", name: text("Bathroom", "浴室", "浴室"), closed: true, color: "#a9d0cf" },
+    { id: "kitchen", name: text("Kitchen & Dining", "廚房與餐廳", "キッチンとダイニング"), closed: true, color: "#e3ba7c" },
+    { id: "bedroom", name: text("Bedroom", "臥室", "寝室"), closed: true, color: "#dca5a0" },
+    { id: "living", name: text("Living Room", "客廳", "リビング"), closed: true, color: "#c8b886" },
+    { id: "garage", name: text("Garage", "車庫", "ガレージ"), closed: true, color: "#96999b" },
+    { id: "garden", name: text("Garden Patio", "花園露台", "庭のテラス"), closed: true, color: "#9fc280" },
+  ],
+  library: [
+    { id: "evidence", name: text("Evidence Spot", "案發位置", "証拠地点"), closed: true, color: "#f7b7a3" },
+    { id: "reading", name: text("Reading Hall", "閱讀大廳", "閲覧ホール"), closed: true, color: "#b58b58" },
+    { id: "counter", name: text("Librarian Counter", "館員櫃台", "司書カウンター"), closed: true, color: "#9b7049" },
+    { id: "study", name: text("Quiet Study", "安靜書房", "静かな書斎"), closed: true, color: "#65705b" },
+    { id: "archives", name: text("Locked Archives", "上鎖書庫", "施錠書庫"), closed: true, color: "#6f6760" },
+    { id: "window", name: text("Window Nook", "窗邊角落", "窓辺の一角"), closed: true, color: "#667e83" },
+    { id: "conservatory", name: text("Conservatory", "室內花園", "温室"), closed: true, color: "#648267" },
+  ],
+};
+
+const portraits = Object.fromEntries(cats.map((cat) => [cat.id, cat.portrait]));
+
+const makeSuspects = (count: number): Suspect[] =>
+  cats.slice(0, count).map((cat) => ({
+    id: cat.id,
+    name: text(cat.name, cat.name, cat.name),
+    emoji: cat.emoji || "🐱",
+    portrait: portraits[cat.id],
+    color: cat.themeColor,
+    attributes: {
+      color: cat.color,
+      personality: [cat.personality.toLowerCase()],
+    },
+  }));
+
+function areaFor(theme: "cafe" | "house" | "library", row: number, column: number, size: number) {
+  if (theme === "cafe") {
+    if (row <= 1 && column <= 3) return "counter";
+    if (row <= 2 && column >= 4) return "window";
+    if (row >= 3 && column <= 2) return "play";
+    if (row >= 4 && column >= 4) return "courtyard";
+    return "lounge";
+  }
+  if (theme === "house") {
+    if (row <= 1 && column <= 2) return "bathroom";
+    if (row <= 2 && column >= 3) return "kitchen";
+    if (row >= 2 && row <= 4 && column <= 2) return "bedroom";
+    if (row >= size - 2) return "garden";
+    if (column >= size - 2 && row >= 3) return "garage";
+    return "living";
+  }
+  if (row <= 1 && column <= 4) return "counter";
+  if (row <= 2 && column >= 5) return "study";
+  if (row >= 3 && column >= size - 2 && row <= 5) return "archives";
+  if (row >= size - 2 && column <= 2) return "window";
+  if (row >= size - 2 && column >= size - 2) return "conservatory";
+  return "reading";
 }
-export const casesV3:CaseV3[]=[
- makeCase("case-001",1,6,5,"easy",text("The Missing Tuna","消失的鮪魚","消えたツナ"),text("Place every cat in the Cat Café and discover who was alone with the tuna.","在貓咪咖啡館配置所有貓咪，找出誰與鮪魚單獨相處。","猫カフェに全員を配置し、ツナと二人きりだった猫を探そう。"),[1,2,3,4,5],"cat-cafe"),
- makeCase("case-002",2,7,6,"medium",text("The Midnight Pawprints","午夜貓掌印","真夜中の足あと"),text("Reconstruct where everyone stood inside the family house.","重建每隻貓在家庭住宅中的位置。","家の中でみんながいた場所を再現しよう。"),[1,3,2,4,6,5],"family-house"),
- makeCase("case-003",3,8,7,"hard",text("The Silent Library","寂靜圖書館","静かな図書館"),text("Arrange seven suspects among the library rooms.","在圖書館各區域配置七名嫌疑貓。","図書館の各部屋に7匹の容疑者を配置しよう。"),[1,3,2,5,4,7,6],"library"),
+
+function makeScene(
+  theme: "cafe" | "house" | "library",
+  size: number,
+  victimArea: string,
+): { cells: SceneCell[]; objects: SceneObject[] } {
+  const cells: SceneCell[] = [];
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      const boundary = column === 0 || row === size - 1;
+      const isVictim = row === size - 1 && column === 0;
+      const isCulpritRoute = row === 0 && column === 1;
+      const areaId = isVictim || isCulpritRoute ? victimArea : areaFor(theme, row, column, size);
+      cells.push({
+        row,
+        column,
+        tileType: boundary ? "boundary" : "scene",
+        areaId,
+        walkable: !boundary,
+        objectIds: [],
+        tags: [
+          areaId,
+          row === 0 ? "north-window" : "",
+          column === size - 1 ? "east-window" : "",
+        ].filter(Boolean),
+        ...(isVictim ? { victimId: "victim" } : {}),
+      });
+    }
+  }
+  const object = (
+    id: string,
+    type: string,
+    row: number,
+    column: number,
+    name: LocalizedText,
+  ): SceneObject => ({ id, type, cellId: cellId(row, column), name });
+  const objects =
+    theme === "cafe"
+      ? [
+          object("coffee-machine", "coffee-machine", 0, 3, text("Coffee Machine", "咖啡機", "コーヒーマシン")),
+          object("window-table", "window-table", 1, 5, text("Window Table", "窗邊桌", "窓辺のテーブル")),
+          object("cat-tree", "cat-tree", 3, 1, text("Cat Tree", "貓跳台", "キャットタワー")),
+          object("fountain", "fountain", 4, 5, text("Courtyard Fountain", "庭院噴泉", "中庭の噴水")),
+        ]
+      : theme === "house"
+        ? [
+            object("bathtub", "bathtub", 0, 1, text("Bathtub", "浴缸", "浴槽")),
+            object("dining-table", "dining-table", 1, 4, text("Dining Table", "餐桌", "食卓")),
+            object("sofa", "sofa", 4, 3, text("Sofa", "沙發", "ソファ")),
+            object("workbench", "workbench", 4, 6, text("Workbench", "工作檯", "作業台")),
+          ]
+        : [
+            object("front-desk", "front-desk", 0, 3, text("Front Desk", "館員櫃台", "受付")),
+            object("bookshelf", "bookshelf", 3, 2, text("Bookshelf", "書架", "本棚")),
+            object("evidence-table", "evidence-table", 4, 4, text("Evidence Table", "證物桌", "証拠の机")),
+            object("archive-door", "archive-door", 4, 7, text("Archive Door", "書庫門", "書庫の扉")),
+          ];
+  return { cells, objects };
+}
+
+function relationshipClues(
+  suspects: Suspect[],
+  columnOrder: string[],
+): Constraint[] {
+  const constraints: Constraint[] = [];
+  for (let index = 0; index < suspects.length - 1; index++) {
+    const north = suspects[index];
+    const south = suspects[index + 1];
+    constraints.push({
+      id: `north-${north.id}-${south.id}`,
+      type: "relativeDirection",
+      subjectId: north.id,
+      otherId: south.id,
+      direction: "north",
+      clue: text(
+        `${north.name.en} crossed the room north of ${south.name.en}.`,
+        `${north.name.en} 經過的位置在 ${south.name.en} 的北側。`,
+        `${north.name.en} は ${south.name.en} より北側を通りました。`,
+      ),
+    });
+  }
+  for (let index = 0; index < columnOrder.length - 1; index++) {
+    const west = suspects.find((suspect) => suspect.id === columnOrder[index])!;
+    const east = suspects.find((suspect) => suspect.id === columnOrder[index + 1])!;
+    constraints.push({
+      id: `west-${west.id}-${east.id}`,
+      type: "relativeDirection",
+      subjectId: west.id,
+      otherId: east.id,
+      direction: "west",
+      clue: text(
+        `${west.name.en} stayed west of ${east.name.en}.`,
+        `${west.name.en} 的動線在 ${east.name.en} 西側。`,
+        `${west.name.en} の動線は ${east.name.en} より西側でした。`,
+      ),
+    });
+  }
+  return constraints;
+}
+
+function makeCase(config: {
+  id: string;
+  caseNumber: number;
+  size: number;
+  count: number;
+  difficulty: CaseV3["difficulty"];
+  theme: "cafe" | "house" | "library";
+  columns: number[];
+  columnOrder: string[];
+  victimArea: string;
+  victim: { name: LocalizedText; emoji: string };
+  asset: string;
+}): CaseV3 {
+  const suspects = makeSuspects(config.count);
+  const solution = Object.fromEntries(
+    suspects.map((suspect, index) => [suspect.id, cellId(index, config.columns[index])]),
+  );
+  const scene = makeScene(config.theme, config.size, config.victimArea);
+  const constraints = relationshipClues(suspects, config.columnOrder);
+
+  if (config.theme === "cafe") {
+    constraints.push(
+      {
+        id: "mimi-near-north-window",
+        type: "onTag",
+        suspectId: "mimi",
+        tag: "north-window",
+        clue: text(
+          "Mimi remembers the smell of fresh coffee nearby.",
+          "Mimi 記得自己身旁有剛煮好的咖啡香。",
+          "Mimi は近くで淹れたてのコーヒーの香りを覚えています。",
+        ),
+      },
+      {
+        id: "courtyard-count",
+        type: "areaOccupancy",
+        areaId: "courtyard",
+        count: 1,
+        clue: text(
+          "Only one cat stepped into the leafy courtyard.",
+          "只有一隻貓走進綠意庭院。",
+          "緑の中庭へ入った猫は一匹だけでした。",
+        ),
+      },
+    );
+  }
+
+  if (config.theme === "house") {
+    constraints.push(
+      {
+        id: "coco-tiger-different-room",
+        type: "sameArea",
+        subjectId: "coco",
+        otherId: "tiger",
+        negated: true,
+        clue: text(
+          "Luna and Milo heard the crash from the same room.",
+          "Luna 與 Milo 在同一個房間聽見碎裂聲。",
+          "Luna と Milo は同じ部屋で物音を聞きました。",
+        ),
+      },
+      {
+        id: "garage-count",
+        type: "areaOccupancy",
+        areaId: "garage",
+        count: 1,
+        clue: text(
+          "Exactly one cat checked the garage.",
+          "正好只有一隻貓去過車庫。",
+          "ガレージを確認した猫はちょうど一匹でした。",
+        ),
+      },
+    );
+  }
+
+  if (config.theme === "library") {
+    constraints.push(
+      {
+        id: "archive-count",
+        type: "areaOccupancy",
+        areaId: "archives",
+        count: 2,
+        clue: text(
+          "Only one witness entered the locked archives.",
+          "只有一位目擊者進入上鎖書庫。",
+          "施錠書庫へ入った目撃者は一人だけでした。",
+        ),
+      },
+      {
+        id: "study-either-or",
+        type: "eitherOr",
+        left: {
+          id: "study-left",
+          type: "inArea",
+          suspectId: "oreo",
+          areaId: "archives",
+          clue: text("Oreo was in the study.", "Oreo 在書房。", "Oreo は書斎にいました。"),
+        },
+        right: {
+          id: "study-right",
+          type: "inArea",
+          suspectId: "tiger",
+          areaId: "study",
+          clue: text("Tiger was in the study.", "Tiger 在書房。", "Tiger は書斎にいました。"),
+        },
+        clue: text(
+          "Either Oreo or Tiger visited the quiet study—but not both.",
+          "Oreo 與 Tiger 其中一隻去過安靜書房，但不會同時成立。",
+          "Oreo か Tiger のどちらか一匹だけが静かな書斎を訪れました。",
+        ),
+      },
+      {
+        id: "luna-closer-than-milo",
+        type: "closerToVictim",
+        subjectId: "luna",
+        otherId: "milo",
+        clue: text(
+          "Luna was closer to the missing bookmark than Milo.",
+          "Luna 比 Milo 更靠近失蹤的書籤。",
+          "Luna は Milo より消えたしおりの近くにいた。",
+        ),
+      },
+      {
+        id: "oreo-tiger-same-archive",
+        type: "sameArea",
+        subjectId: "oreo",
+        otherId: "tiger",
+        clue: text(
+          "Oreo and Tiger both passed through the archive wing.",
+          "Oreo 和 Tiger 都經過了檔案區。",
+          "Oreo と Tiger はどちらも書庫エリアを通った。",
+        ),
+      },
+    );
+  }
+
+  const copy = sceneCopy[config.theme];
+  return {
+    id: config.id,
+    version: 3,
+    caseNumber: config.caseNumber,
+    title: copy.title,
+    description: copy.description,
+    difficulty: config.difficulty,
+    scene: {
+      rows: config.size,
+      columns: config.size,
+      cells: scene.cells,
+      areas: themeAreas[config.theme],
+      objects: scene.objects,
+      backgroundAsset: config.asset,
+    },
+    suspects,
+    victim: {
+      id: "victim",
+      name: config.victim.name,
+      emoji: config.victim.emoji,
+      cellId: cellId(config.size - 1, 0),
+    },
+    constraints,
+    solution,
+    culpritId: "mimi",
+    hintSteps: [
+      {
+        level: 1,
+        text: text(
+          "Begin by linking the north–south statements into one route.",
+          "先把所有南北關係串成一條完整動線。",
+          "まず南北関係の証言を一つの経路につなげましょう。",
+        ),
+      },
+      {
+        level: 2,
+        text: text(
+          "Now cross that route with the west–east statements.",
+          "接著把這條動線與東西關係交叉比對。",
+          "次に、その経路を東西関係の証言と交差させましょう。",
+        ),
+      },
+      {
+        level: 3,
+        text: text(
+          "The extreme north-west route belongs to only one cat.",
+          "最北且最西的動線只可能屬於一隻貓。",
+          "最も北西の経路に当てはまる猫は一匹だけです。",
+        ),
+        suspectId: "mimi",
+      },
+      {
+        level: 4,
+        text: text(
+          "Mimi must occupy the north-west open route cell.",
+          "Mimi 必須位於可通行區域最西北的格位。",
+          "Mimi は通行可能な経路の最北西に置かれます。",
+        ),
+        suspectId: "mimi",
+        cellId: solution.mimi,
+      },
+    ],
+    successText: copy.ending,
+    unlockRequirement:
+      config.caseNumber === 1
+        ? { type: "default" }
+        : {
+            type: "completeCase",
+            caseId: `case-${String(config.caseNumber - 1).padStart(3, "0")}`,
+          },
+    rewards: [{ catId: suspects.at(-1)?.id }],
+  };
+}
+
+export const casesV3: CaseV3[] = [
+  makeCase({
+    id: "case-001",
+    caseNumber: 1,
+    size: 6,
+    count: 5,
+    difficulty: "easy",
+    theme: "cafe",
+    columns: [1, 2, 3, 4, 5],
+    columnOrder: ["mimi", "milo", "luna", "oreo", "coco"],
+    victimArea: "evidence",
+    victim: { name: text("Missing Tuna Plate", "消失的鮪魚餐盤", "消えたマグロ皿"), emoji: "🐟" },
+    asset: "/assets/scenes/case-001-cat-cafe.webp",
+  }),
+  makeCase({
+    id: "case-002",
+    caseNumber: 2,
+    size: 7,
+    count: 6,
+    difficulty: "medium",
+    theme: "house",
+    columns: [1, 3, 2, 4, 6, 5],
+    columnOrder: ["mimi", "luna", "milo", "oreo", "tiger", "coco"],
+    victimArea: "evidence",
+    victim: { name: text("Broken Flowerpot", "摔碎的花盆", "割れた植木鉢"), emoji: "🪴" },
+    asset: "/assets/scenes/case-002-family-house.webp",
+  }),
+  makeCase({
+    id: "case-003",
+    caseNumber: 3,
+    size: 7,
+    count: 6,
+    difficulty: "hard",
+    theme: "library",
+    columns: [1, 3, 2, 5, 4, 6],
+    columnOrder: ["mimi", "luna", "milo", "coco", "oreo", "tiger"],
+    victimArea: "evidence",
+    victim: { name: text("Rare Brass Bookmark", "珍貴的黃銅書籤", "貴重な真鍮のしおり"), emoji: "🔖" },
+    asset: "/assets/scenes/case-003-library.webp",
+  }),
 ];
-export const getCaseV3=(id:string)=>casesV3.find(item=>item.id===id);
+
+export const getCaseV3 = (id: string) => casesV3.find((item) => item.id === id);

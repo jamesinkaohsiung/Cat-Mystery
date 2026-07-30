@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.0.0
+
+- Reworked the player experience around three original illustrated scenes: Cat Café, Family House, and Library
+- Added nine distinctive original Q-style cat portraits and integrated them into gameplay
+- Replaced coordinate giveaway clues with solver-verified relationship, area, distance, count, and either/or evidence
+- Rebalanced Easy, Medium, and Hard around logical depth while preserving unique, zero-guess solutions
+- Added scene artwork to the home, case archive, case intro, board, and narrative ending
+- Made the victim and legal, illegal, hover, possible, and excluded placement states visually distinct
+- Restored normal page scrolling; scene zoom now requires Ctrl + wheel or the dedicated controls
+- Added narrative case conclusions with a decisive-evidence recap
+- Preserved the independent V4 Solver, Editor, Validator, Replay, and Difficulty Analyzer
+
 ## 4.0.0
 
 - Added an independent Puzzle Authoring Platform at `/editor`

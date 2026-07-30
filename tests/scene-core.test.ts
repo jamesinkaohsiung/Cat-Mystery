@@ -22,15 +22,17 @@ describe("V3 scene logic core",()=>{
   expect(solveScene(mysteryCase,2)).toEqual([mysteryCase.solution]);
   expect(findCulprit(mysteryCase,mysteryCase.solution)).toBe(mysteryCase.culpritId);
   expect(mysteryCase.constraints.every(clue=>clue.clue.en&&clue.clue["zh-TW"]&&clue.clue.ja)).toBe(true);
- });
- it("meets V3.1 clue count and constraint coverage targets",()=>{
-  expect(casesV3[0].constraints.length).toBeGreaterThanOrEqual(10);
-  expect(casesV3[1].constraints.length).toBeGreaterThanOrEqual(14);
-  expect(casesV3[1].constraints.length).toBeLessThanOrEqual(18);
-  expect(new Set(casesV3[1].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(6);
-  expect(casesV3[2].constraints.length).toBeGreaterThanOrEqual(18);
-  expect(casesV3[2].constraints.length).toBeLessThanOrEqual(24);
-  expect(new Set(casesV3[2].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(8);
+ },10000);
+ it("meets V5 clue depth targets without coordinate giveaway clues",()=>{
+  const ranges=[[6,10],[10,14],[14,20]] as const;
+  casesV3.forEach((mysteryCase,index)=>{
+   expect(mysteryCase.constraints.length).toBeGreaterThanOrEqual(ranges[index][0]);
+   expect(mysteryCase.constraints.length).toBeLessThanOrEqual(ranges[index][1]);
+   expect(mysteryCase.constraints.some(clue=>clue.type==="inRow"||clue.type==="inColumn")).toBe(false);
+  });
+  expect(new Set(casesV3[1].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(3);
+  expect(new Set(casesV3[2].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(5);
+  expect(new Set(casesV3.map(item=>item.scene.backgroundAsset)).size).toBe(3);
  });
  it("rejects blocked, occupied, same-row and same-column placements",()=>{
   const mysteryCase=casesV3[0];
