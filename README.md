@@ -1,98 +1,130 @@
-# vinext-starter
+# Pawprint Parlor
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Pawprint Parlor is an original cozy cat mystery game. Players solve a uniquely generated Sudoku board, unlock witness notes, and identify the correct cat, location, and item through elimination.
 
-## Prerequisites
+Project version: **v2.0.0**
 
-- Node.js `>=22.13.0`
+All characters, stories, interface artwork, illustrations, and game text are original to this project. No artwork, text, code, or protected material from another commercial game is included.
 
-## Quick Start
+## Gameplay
 
-```bash
+1. Choose an unlocked case or begin a new investigation.
+2. Complete the 9×9 Sudoku board.
+3. Read the unlocked witness notes.
+4. Mark cats, places, and objects as possible or excluded.
+5. Submit a WHO, WHERE, and WHAT deduction.
+6. Earn up to three stars and unlock the next case.
+
+## Main features
+
+- Ten original story cases with reproducible Sudoku and clue seeds
+- Easy, Medium, Hard, and Expert Sudoku
+- Unique-solution Sudoku generation
+- Notes, candidates, undo, redo, hint, keyboard, and touch input
+- Data-driven cats, locations, items, clues, and cases
+- Sequential case unlocking and best-result tracking
+- One, two, and three-star case ratings
+- Cat collection with profiles and unlock conditions
+- Versioned device-local save data with V1 migration
+- Sound, music, animation, and language preferences
+- Responsive layouts for desktop, tablet, and mobile
+- Friendly error recovery and asset fallbacks
+
+## Technology
+
+- React 19
+- TypeScript
+- Next.js with Vinext and Vite
+- Tailwind CSS
+- Framer Motion
+- Lucide icons
+- Vitest and Testing Library
+- JSON content data
+- LocalStorage persistence
+- Vercel-compatible production output
+
+Node.js 22.13 or newer is required.
+
+## Local development
+
+```powershell
 npm install
 npm run dev
+```
+
+Open the local URL printed by the development server.
+
+## Validation
+
+```powershell
+npm test
+npm run lint
+npm run typecheck
+npx next build
 npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+`npx next build` verifies the Vercel output. `npm run build` verifies the Vinext/Vite output retained by the project.
 
-## Included Shape
+## Vercel deployment
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+1. Push the repository to a Git provider.
+2. Import the repository in Vercel.
+3. Keep the detected framework as Next.js.
+4. Vercel reads `vercel.json` and runs `next build`.
+5. No environment variables or database services are required.
 
-## Workspace Auth Headers
+All game progress is stored in the player's browser. Deploying a new release does not provide cross-device synchronization.
 
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
+## Data locations
 
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
+- Cats: `app/data/cats.json`
+- Cases: `app/data/cases.json`
+- Locations: `app/data/locations.json`
+- Items: `app/data/items.json`
+- Clue templates: `app/data/clues.json`
+- Difficulty thresholds: `app/data/difficulty.json`
 
-Treat the full name as optional and fall back to email when it is absent:
+The TypeScript contracts are defined in `app/types/game.ts`.
 
-```tsx
-import { headers } from "next/headers";
+## Adding a cat
 
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
+1. Add a unique entry to `app/data/cats.json`.
+2. Provide every `CatProfile` field, including a stable `id`, profile data, theme color, icon, and unlock requirement.
+3. Use a public-relative portrait path or leave `portrait` empty to use the built-in icon fallback.
+4. Add the cat ID to applicable case `cats` arrays.
+5. Run the complete validation commands.
 
-  const displayName = fullName ?? email;
-  // ...
-}
-```
+Do not rename an existing cat ID after release because saved collection data references it.
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## Adding a case
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+1. Add an entry to `app/data/cases.json` that satisfies `MysteryCase`.
+2. Use the next stable case ID and number.
+3. Reference valid cat, location, and item IDs.
+4. Set explicit `sudokuSeed` and `clueSeed` values.
+5. Set the previous case as the unlock requirement when the case is sequential.
+6. Add original introduction, success, and failure text.
+7. Run the complete test suite to verify uniqueness, clues, and unlock behavior.
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+Existing case answers and seeds should remain stable after release so saved and replayed cases stay reproducible.
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+## Save format
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+The current LocalStorage key is `pawprint-parlor-save-v2`, with `saveVersion: 2`.
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+The save contains:
 
-## Useful Commands
+- Active case and active Sudoku snapshot
+- Completed-case records
+- Best times and star ratings
+- Unlocked cats
+- Settings
+- Achievements
+- Last-played timestamp
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+The storage service is implemented in `app/services/storageService.ts`. It migrates valid `pawprint-parlor-save-v1` data and falls back to safe defaults when stored JSON is missing, corrupt, unavailable, or unwritable.
 
-## Learn More
+## Original assets
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+The main illustration is stored at `public/cat-detectives.png`. Runtime code references assets using public-relative paths only.

@@ -1,5 +1,5 @@
 import cats from "../data/cats.json";
-import type { GameSettings, GameSnapshot, SaveData } from "../types/game";
+import type { CaseCompletion, GameSettings, GameSnapshot, MysteryCase, SaveData } from "../types/game";
 
 export const SAVE_KEY = "pawprint-parlor-save-v2";
 const LEGACY_KEY = "pawprint-parlor-save-v1";
@@ -62,3 +62,27 @@ export const saveProgress = (save: SaveData): void => {
 };
 
 export const clearActiveGame = (save: SaveData): SaveData => ({ ...save, activeCaseId: null, activeGame: null });
+
+export const recordCaseCompletion = (save: SaveData, mysteryCase: MysteryCase, completion: CaseCompletion): SaveData => {
+  const newlyUnlocked = cats.filter(cat => cat.unlockRequirement.type === "completeCase" && cat.unlockRequirement.caseId === mysteryCase.id).map(cat => cat.id);
+  return {
+    ...save,
+    activeCaseId: null,
+    activeGame: null,
+    completedCases: { ...save.completedCases, [mysteryCase.id]: completion },
+    caseBestTimes: { ...save.caseBestTimes, [mysteryCase.id]: Math.min(save.caseBestTimes[mysteryCase.id] ?? Infinity, completion.timeSeconds) },
+    caseBestStars: { ...save.caseBestStars, [mysteryCase.id]: Math.max(save.caseBestStars[mysteryCase.id] ?? 0, completion.stars) },
+    unlockedCats: [...new Set([...save.unlockedCats, ...newlyUnlocked])],
+    achievements: [...new Set([...save.achievements, "first-case"])],
+  };
+};
+
+export const resetStoredCurrentGame = (): void => {
+  if (typeof window === "undefined") return;
+  try {
+    const save = loadSave();
+    saveProgress(clearActiveGame(save));
+  } catch {
+    try { localStorage.removeItem(SAVE_KEY); } catch { /* storage can be unavailable */ }
+  }
+};

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AppShell from "./components/AppShell";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 export const metadata: Metadata = {
   title: "Pawprint Parlor — A Cozy Sudoku Mystery",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <AppShell />;
+  return <ErrorBoundary><AppShell /></ErrorBoundary>;
 }

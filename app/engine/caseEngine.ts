@@ -71,6 +71,11 @@ export const calculateStars = (difficulty: Difficulty, timeSeconds: number, mist
 export const isCaseUnlocked = (mysteryCase: MysteryCase, completedCaseIds: string[]): boolean =>
   mysteryCase.unlockRequirement.type === "default" || completedCaseIds.includes(mysteryCase.unlockRequirement.caseId);
 
+export const getNextUnlockedCase = (allCases: MysteryCase[], currentCase: MysteryCase, completedCaseIds: string[]): MysteryCase | null => {
+  const next = allCases.find(item => item.caseNumber === currentCase.caseNumber + 1);
+  return next && isCaseUnlocked(next, completedCaseIds) ? next : null;
+};
+
 export const answerForCase = (mysteryCase: MysteryCase): Answer => ({
   catId: mysteryCase.culpritId,
   locationId: mysteryCase.locationId,

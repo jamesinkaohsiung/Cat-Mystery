@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCaseGame } from "../app/engine/caseEngine";
 import casesData from "../app/data/cases.json";
-import { createDefaultSave, loadSave, migrateLegacySave, SAVE_KEY } from "../app/services/storageService";
+import { clearActiveGame, createDefaultSave, loadSave, migrateLegacySave, recordCaseCompletion, SAVE_KEY, saveProgress } from "../app/services/storageService";
 import type { MysteryCase } from "../app/types/game";
 
 describe("versioned storage", () => {
@@ -22,5 +22,29 @@ describe("versioned storage", () => {
     const save=loadSave();
     expect(save.settings.sound).toBe(false);
     expect(save.settings.music).toBe(true);
+  });
+  it("returns defaults when no current or legacy save exists", () => {
+    expect(loadSave()).toEqual(createDefaultSave());
+  });
+  it("does not throw when browser storage rejects a write", () => {
+    const spy=vi.spyOn(Storage.prototype,"setItem").mockImplementation(()=>{throw new DOMException("Quota exceeded","QuotaExceededError")});
+    expect(()=>saveProgress(createDefaultSave())).not.toThrow();
+    spy.mockRestore();
+  });
+  it("clears only the active game after completion", () => {
+    const save={...createDefaultSave(),activeCaseId:"case-001",activeGame:createCaseGame((casesData as MysteryCase[])[0])};
+    const cleared=clearActiveGame(save);
+    expect(cleared.activeGame).toBeNull();
+    expect(cleared.unlockedCats).toEqual(save.unlockedCats);
+  });
+  it("preserves better replay records and accepts a faster time", () => {
+    const mysteryCase=(casesData as MysteryCase[])[0];
+    const initial=recordCaseCompletion(createDefaultSave(),mysteryCase,{completedAt:"a",timeSeconds:300,mistakes:0,hintsUsed:0,stars:3});
+    const worse=recordCaseCompletion(initial,mysteryCase,{completedAt:"b",timeSeconds:450,mistakes:2,hintsUsed:1,stars:1});
+    expect(worse.caseBestStars[mysteryCase.id]).toBe(3);
+    expect(worse.caseBestTimes[mysteryCase.id]).toBe(300);
+    const faster=recordCaseCompletion(worse,mysteryCase,{completedAt:"c",timeSeconds:250,mistakes:1,hintsUsed:0,stars:2});
+    expect(faster.caseBestTimes[mysteryCase.id]).toBe(250);
+    expect(faster.caseBestStars[mysteryCase.id]).toBe(3);
   });
 });

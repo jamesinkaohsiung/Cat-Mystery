@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import casesData from "../app/data/cases.json";
 import catsData from "../app/data/cats.json";
-import { buildCaseClues, calculateStars, createCaseGame, isCaseUnlocked } from "../app/engine/caseEngine";
+import locationsData from "../app/data/locations.json";
+import itemsData from "../app/data/items.json";
+import { buildCaseClues, calculateStars, createCaseGame, getNextUnlockedCase, isCaseUnlocked } from "../app/engine/caseEngine";
+import { createDefaultSave, recordCaseCompletion } from "../app/services/storageService";
 import { generateSudoku, hasUniqueSolution } from "../app/engine/sudoku";
 import type { CatProfile, Difficulty, MysteryCase } from "../app/types/game";
 
@@ -9,10 +12,12 @@ const cases = casesData as MysteryCase[];
 
 describe("Sudoku generator", () => {
   it.each(["easy","medium","hard","expert"] as Difficulty[])("creates a unique %s board", difficulty => {
-    const game = generateSudoku(difficulty);
-    expect(game.puzzle).toHaveLength(81);
-    expect(game.solution).toHaveLength(81);
-    expect(hasUniqueSolution(game.puzzle)).toBe(true);
+    for (let run=0;run<5;run++) {
+      const game = generateSudoku(difficulty);
+      expect(game.puzzle).toHaveLength(81);
+      expect(game.solution).toHaveLength(81);
+      expect(hasUniqueSolution(game.puzzle)).toBe(true);
+    }
   });
 });
 
@@ -41,6 +46,22 @@ describe("case engine", () => {
     expect(isCaseUnlocked(cases[1],[])).toBe(false);
     expect(isCaseUnlocked(cases[1],["case-001"])).toBe(true);
   });
+  it("simulates all ten cases, unlocking each next case and stopping safely after Case 010", () => {
+    let save=createDefaultSave();
+    cases.forEach((mysteryCase,index)=>{
+      expect(isCaseUnlocked(mysteryCase,Object.keys(save.completedCases))).toBe(true);
+      const game=createCaseGame(mysteryCase);
+      game.board=[...game.solution];
+      game.sudokuComplete=true;
+      game.selectedAnswer={...game.answer};
+      expect(game.selectedAnswer).toEqual(game.answer);
+      save=recordCaseCompletion(save,mysteryCase,{completedAt:`case-${index}`,timeSeconds:300,mistakes:0,hintsUsed:0,stars:3});
+      const next=getNextUnlockedCase(cases,mysteryCase,Object.keys(save.completedCases));
+      if(index<cases.length-1)expect(next?.id).toBe(cases[index+1].id);
+      else expect(next).toBeNull();
+    });
+    expect(Object.keys(save.completedCases)).toHaveLength(10);
+  });
 });
 
 describe("star rating", () => {
@@ -52,6 +73,17 @@ describe("star rating", () => {
 
 describe("JSON data", () => {
   it("contains ten distinct playable cases", () => expect(new Set(cases.map(item=>item.id)).size).toBe(10));
+  it("references only valid entity IDs in every case", () => {
+    const catIds=new Set(catsData.map(item=>item.id)),locationIds=new Set(locationsData.map(item=>item.id)),itemIds=new Set(itemsData.map(item=>item.id));
+    cases.forEach(item=>{
+      expect(catIds.has(item.culpritId)).toBe(true);
+      expect(locationIds.has(item.locationId)).toBe(true);
+      expect(itemIds.has(item.itemId)).toBe(true);
+      item.cats.forEach(id=>expect(catIds.has(id)).toBe(true));
+      item.locations.forEach(id=>expect(locationIds.has(id)).toBe(true));
+      item.items.forEach(id=>expect(itemIds.has(id)).toBe(true));
+    });
+  });
   it("contains nine fully described cat profiles", () => {
     const cats = catsData as CatProfile[];
     expect(cats).toHaveLength(9);

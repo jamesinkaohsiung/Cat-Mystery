@@ -1,8 +1,8 @@
 "use client";
-import Image from "next/image";
 import { BookOpen, ChevronRight, FolderOpen, PawPrint, Play, Settings, Sparkles, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { GameButton } from "../ui/GameButton";
+import { SafeArtwork } from "../ui/SafeArtwork";
 import type { SaveData } from "../../types/game";
 
 export function HomeScreen({ save, onContinue, onNewGame, onCases, onCollection, onSettings, onCredits }: { save: SaveData; onContinue: () => void; onNewGame: () => void; onCases: () => void; onCollection: () => void; onSettings: () => void; onCredits: () => void }) {
@@ -19,7 +19,7 @@ export function HomeScreen({ save, onContinue, onNewGame, onCases, onCollection,
         </div>
         <div className="home-stats"><span><b>{completed}/10</b> cases solved</span><span><b>{save.unlockedCats.length}/9</b> cats met</span><span><b>{Object.values(save.caseBestStars).reduce((a,b)=>a+b,0)}</b> stars earned</span></div>
       </div>
-      <div className="hero-art"><span className="sun-bubble">A cozy puzzle adventure</span><Image src="/cat-detectives.png" width={1536} height={1024} priority alt="The original Pawprint Parlor detective cats"/><div className="floating-paw paw-one">🐾</div><div className="floating-paw paw-two">🐾</div></div>
+      <div className="hero-art"><span className="sun-bubble">A cozy puzzle adventure</span><SafeArtwork priority/><div className="floating-paw paw-one">🐾</div><div className="floating-paw paw-two">🐾</div></div>
     </section>
     <section className="home-menu">
       <button onClick={onNewGame}><span className="menu-icon peach"><Play /></span><span><b>New Game</b><small>Choose a case and difficulty</small></span><ChevronRight /></button>

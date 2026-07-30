@@ -28,7 +28,7 @@ export function GameScreen({ mysteryCase, game, settings, onChange, onSolved, on
   };
   const undo=()=>{const previous=past.at(-1);if(!previous)return;setFuture(value=>[{board:[...game.board],notes:structuredClone(game.notes)},...value]);setPast(value=>value.slice(0,-1));onChange({...game,...previous})};
   const redo=()=>{const next=future[0];if(!next)return;setPast(value=>[...value,{board:[...game.board],notes:structuredClone(game.notes)}]);setFuture(value=>value.slice(1));onChange({...game,...next})};
-  const hint=()=>{const index=cell!==null&&!game.puzzle[cell]?cell:game.board.findIndex((number,i)=>number!==game.solution[i]);if(index<0)return;setCell(index);const board=[...game.board];board[index]=game.solution[index];onChange({...game,board,hintsUsed:(game.hintsUsed??0)+1,sudokuComplete:board.every((number,i)=>number===game.solution[i])});tone()};
+  const hint=()=>{const selectedNeedsHelp=cell!==null&&!game.puzzle[cell]&&game.board[cell]!==game.solution[cell];const index=selectedNeedsHelp?cell:game.board.findIndex((number,i)=>number!==game.solution[i]);if(index<0)return;setCell(index);const board=[...game.board];board[index]=game.solution[index];onChange({...game,board,hintsUsed:(game.hintsUsed??0)+1,sudokuComplete:board.every((number,i)=>number===game.solution[i])});tone()};
   const selectAnswer=(key:keyof Answer,id:string)=>{if(!game.sudokuComplete)return;onChange({...game,selectedAnswer:{...game.selectedAnswer,[key]:game.selectedAnswer[key]===id?undefined:id}});tone()};
   const mark=(id:string)=>{
     const old=game.deductionMarks?.[id]??null;
@@ -40,8 +40,17 @@ export function GameScreen({ mysteryCase, game, settings, onChange, onSolved, on
     const correct=Object.entries(game.answer).every(([key,value])=>game.selectedAnswer[key as keyof Answer]===value);
     if(correct){tone("success");onSolved(elapsed)}else{tone("error");setWrong(true)}
   };
+  const handleKeyboard=(event:React.KeyboardEvent<HTMLElement>)=>{
+    if(event.target instanceof HTMLSelectElement||event.target instanceof HTMLInputElement)return;
+    if(/^[1-9]$/.test(event.key)&&cell!==null){event.preventDefault();setValue(cell,Number(event.key))}
+    if((event.key==="Backspace"||event.key==="Delete"||event.key==="0")&&cell!==null){event.preventDefault();setValue(cell,0)}
+    if(event.key.toLowerCase()==="n"){event.preventDefault();setNoteMode(value=>!value)}
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){event.preventDefault();if(event.shiftKey)redo();else undo()}
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="y"){event.preventDefault();redo()}
+    if(event.key.startsWith("Arrow")&&cell!==null){event.preventDefault();const offsets:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9};setCell(Math.max(0,Math.min(80,cell+offsets[event.key])))}
+  };
   const mistakes=game.mistakes??0;
-  return <main className="game-v2 screen">
+  return <main className="game-v2 screen" tabIndex={-1} onKeyDown={handleKeyboard}>
     <div className="case-toolbar"><button onClick={onHome}>← Save & Home</button><span>CASE {String(mysteryCase.caseNumber).padStart(3,"0")} · {mysteryCase.title}</span><div><b>{displayTime(elapsed)}</b><small>{mistakes} mistakes · {game.hintsUsed??0} hints</small></div></div>
     <section className="game-layout">
       <aside className="game-panel suspect-panel"><PanelTitle icon={<PawPrint/>} text="Suspects"/><div className="compact-suspects">{cats.map(cat=><button key={cat.id} onClick={()=>game.sudokuComplete?mark(cat.id):undefined} className={game.deductionMarks?.[cat.id]??""}><span>{cat.emoji}</span><b>{cat.name}</b>{game.deductionMarks?.[cat.id]==="excluded"&&<X/>}{game.deductionMarks?.[cat.id]==="possible"&&<CircleHelp/>}</button>)}</div><p className="mark-help">After solving the board, tap entries to cycle: possible, excluded, clear.</p></aside>
