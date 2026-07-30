@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import casesData from "../data/cases.json";
 import { calculateStars, createCaseGame, getNextUnlockedCase, isCaseUnlocked } from "../engine/caseEngine";
 import { loadSave, recordCaseCompletion, saveProgress } from "../services/storageService";
@@ -14,16 +15,19 @@ import { GameScreen } from "./screens/GameScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { NewGameScreen } from "./screens/NewGameScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
+import i18n, { i18nReady } from "../i18n";
+import { normalizeLanguage } from "../i18n/languages";
 
 type Screen = "home" | "new" | "cases" | "intro" | "game" | "complete" | "collection" | "settings" | "credits";
 const cases = casesData as MysteryCase[];
 
 export default function AppShell(){
+  const {t}=useTranslation();
   const [save,setSave]=useState<SaveData|null>(null),[screen,setScreen]=useState<Screen>("home"),[selectedCaseId,setSelectedCaseId]=useState("case-001"),[lastCompletion,setLastCompletion]=useState<CaseCompletion|null>(null);
-  useEffect(()=>{queueMicrotask(()=>setSave(loadSave()))},[]);
+  useEffect(()=>{queueMicrotask(()=>void (async()=>{await i18nReady;const loaded=loadSave();const language=normalizeLanguage(loaded.settings.language);await i18n.changeLanguage(language);setSave({...loaded,settings:{...loaded.settings,language}})})())},[]);
   useEffect(()=>{if(save)saveProgress(save)},[save]);
   const selectedCase=useMemo(()=>cases.find(item=>item.id===selectedCaseId)??cases[0],[selectedCaseId]);
-  if(!save)return <div className="loading">🐾 Opening the parlor…</div>;
+  if(!save)return <div className="loading">🐾 {t("loading.opening")}</div>;
   const updateSave=(next:SaveData)=>setSave(next);
   const startIntro=(mysteryCase:MysteryCase)=>{if(!isCaseUnlocked(mysteryCase,Object.keys(save.completedCases)))return;setSelectedCaseId(mysteryCase.id);setScreen("intro")};
   const startCase=(mysteryCase:MysteryCase, difficulty?:Difficulty)=>{

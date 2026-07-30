@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1
+
+- Replaced the settings-only language value with a single `react-i18next` architecture
+- Added immediate English, Traditional Chinese, and Japanese UI switching without reload
+- Added persisted language restoration and safe fallback to English
+- Moved player-facing navigation and settings copy into typed locale resources
+- Added locale key parity and live language-switch regression tests
+
 ## 2.0.0
 
 - Added a formal start screen and complete screen navigation

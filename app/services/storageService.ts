@@ -1,5 +1,6 @@
 import cats from "../data/cats.json";
 import type { CaseCompletion, GameSettings, GameSnapshot, MysteryCase, SaveData } from "../types/game";
+import { normalizeLanguage } from "../i18n/languages";
 
 export const SAVE_KEY = "pawprint-parlor-save-v2";
 const LEGACY_KEY = "pawprint-parlor-save-v1";
@@ -42,7 +43,10 @@ export const loadSave = (): SaveData => {
     const current = localStorage.getItem(SAVE_KEY);
     if (current) {
       const parsed = JSON.parse(current) as Partial<SaveData>;
-      if (parsed.saveVersion === SAVE_VERSION) return { ...createDefaultSave(), ...parsed, settings: { ...defaultSettings, ...parsed.settings } };
+      if (parsed.saveVersion === SAVE_VERSION) {
+        const settings = { ...defaultSettings, ...parsed.settings };
+        return { ...createDefaultSave(), ...parsed, settings: { ...settings, language: normalizeLanguage(settings.language) } };
+      }
     }
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy) {
