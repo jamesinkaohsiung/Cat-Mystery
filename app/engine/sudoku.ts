@@ -1,9 +1,9 @@
 import type { Difficulty } from "../types/game";
 
-const shuffle = <T,>(values: T[]): T[] => {
+const shuffle = <T,>(values: T[], random: () => number = Math.random): T[] => {
   const next = [...values];
   for (let i = next.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [next[i], next[j]] = [next[j], next[i]];
   }
   return next;
@@ -23,12 +23,12 @@ const valid = (board: number[], index: number, value: number): boolean => {
   return true;
 };
 
-export const solveBoard = (input: number[], randomize = false): number[] | null => {
+export const solveBoard = (input: number[], randomize = false, random: () => number = Math.random): number[] | null => {
   const board = [...input];
   const walk = (): boolean => {
     const index = board.indexOf(0);
     if (index === -1) return true;
-    const values = randomize ? shuffle([1,2,3,4,5,6,7,8,9]) : [1,2,3,4,5,6,7,8,9];
+    const values = randomize ? shuffle([1,2,3,4,5,6,7,8,9], random) : [1,2,3,4,5,6,7,8,9];
     for (const value of values) {
       if (!valid(board, index, value)) continue;
       board[index] = value;
@@ -58,11 +58,13 @@ const countSolutions = (input: number[], limit = 2): number => {
   return count;
 };
 
-export const generateSudoku = (difficulty: Difficulty): { puzzle: number[]; solution: number[] } => {
-  const solution = solveBoard(Array(81).fill(0), true)!;
+export const hasUniqueSolution = (board: number[]): boolean => countSolutions(board) === 1;
+
+export const generateSudoku = (difficulty: Difficulty, random: () => number = Math.random): { puzzle: number[]; solution: number[] } => {
+  const solution = solveBoard(Array(81).fill(0), true, random)!;
   const targets: Record<Difficulty, number> = { easy: 42, medium: 36, hard: 31, expert: 27 };
   const puzzle = [...solution];
-  for (const index of shuffle([...Array(81).keys()])) {
+  for (const index of shuffle([...Array(81).keys()], random)) {
     if (puzzle.filter(Boolean).length <= targets[difficulty]) break;
     const previous = puzzle[index];
     puzzle[index] = 0;

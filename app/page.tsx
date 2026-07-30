@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Game from "./components/Game";
+import AppShell from "./components/AppShell";
 
 export const metadata: Metadata = {
   title: "Pawprint Parlor — A Cozy Sudoku Mystery",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <Game />;
+  return <AppShell />;
 }

@@ -17,4 +17,73 @@ export type GameSnapshot = {
   startedAt: number;
   sudokuComplete: boolean;
   selectedAnswer: Partial<Answer>;
+  caseId?: string;
+  mistakes?: number;
+  hintsUsed?: number;
+  deductionMarks?: Record<string, DeductionMark>;
+};
+
+export type DeductionMark = "possible" | "excluded" | null;
+export type UnlockRequirement = { type: "default" } | { type: "completeCase"; caseId: string };
+export type CaseReward = { catId?: string; story?: string };
+export type MysteryCase = {
+  id: string;
+  caseNumber: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  difficulty: Difficulty;
+  cats: string[];
+  locations: string[];
+  items: string[];
+  culpritId: string;
+  locationId: string;
+  itemId: string;
+  sudokuSeed: number;
+  clueSeed: number;
+  introText: string;
+  successText: string;
+  failureText: string;
+  unlockRequirement: UnlockRequirement;
+  rewards: CaseReward;
+  createdAt: string;
+  version: number;
+};
+export type CatProfile = Cat & {
+  nickname: string;
+  birthday: string;
+  personality: string;
+  favoriteFood: string;
+  hobby: string;
+  description: string;
+  themeColor: string;
+  icon: string;
+  portrait: string;
+  unlockRequirement: UnlockRequirement;
+  unlockedByDefault: boolean;
+};
+export type GameSettings = {
+  sound: boolean;
+  music: boolean;
+  animations: boolean;
+  language: "en" | "zh-TW" | "ja";
+};
+export type CaseCompletion = {
+  completedAt: string;
+  timeSeconds: number;
+  mistakes: number;
+  hintsUsed: number;
+  stars: number;
+};
+export type SaveData = {
+  saveVersion: number;
+  activeCaseId: string | null;
+  activeGame: GameSnapshot | null;
+  completedCases: Record<string, CaseCompletion>;
+  caseBestTimes: Record<string, number>;
+  caseBestStars: Record<string, number>;
+  unlockedCats: string[];
+  settings: GameSettings;
+  achievements: string[];
+  lastPlayedAt: string | null;
 };
