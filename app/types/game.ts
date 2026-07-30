@@ -79,6 +79,7 @@ export type SaveData = {
   saveVersion: number;
   activeCaseId: string | null;
   activeGame: GameSnapshot | null;
+  activeSceneGame?: import("./scene").SceneGameSnapshot | null;
   completedCases: Record<string, CaseCompletion>;
   caseBestTimes: Record<string, number>;
   caseBestStars: Record<string, number>;

@@ -2,15 +2,17 @@ import cats from "../data/cats.json";
 import type { CaseCompletion, GameSettings, GameSnapshot, MysteryCase, SaveData } from "../types/game";
 import { normalizeLanguage } from "../i18n/languages";
 
-export const SAVE_KEY = "pawprint-parlor-save-v2";
+export const SAVE_KEY = "pawprint-parlor-save-v3";
+const V2_KEY = "pawprint-parlor-save-v2";
 const LEGACY_KEY = "pawprint-parlor-save-v1";
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export const defaultSettings: GameSettings = { sound: true, music: true, animations: true, language: "en" };
 export const createDefaultSave = (): SaveData => ({
   saveVersion: SAVE_VERSION,
   activeCaseId: null,
   activeGame: null,
+  activeSceneGame: null,
   completedCases: {},
   caseBestTimes: {},
   caseBestStars: {},
@@ -29,12 +31,7 @@ const isGameSnapshot = (value: unknown): value is GameSnapshot => {
 export const migrateLegacySave = (legacy: unknown): SaveData => {
   const next = createDefaultSave();
   if (!isGameSnapshot(legacy)) return next;
-  return {
-    ...next,
-    activeCaseId: legacy.caseId ?? "case-001",
-    activeGame: { ...legacy, caseId: legacy.caseId ?? "case-001", mistakes: legacy.mistakes ?? 0, hintsUsed: legacy.hintsUsed ?? 0, deductionMarks: legacy.deductionMarks ?? {} },
-    lastPlayedAt: new Date().toISOString(),
-  };
+  return { ...next, activeCaseId:null, activeGame:null, activeSceneGame:null, lastPlayedAt:new Date().toISOString() };
 };
 
 export const loadSave = (): SaveData => {
@@ -47,6 +44,14 @@ export const loadSave = (): SaveData => {
         const settings = { ...defaultSettings, ...parsed.settings };
         return { ...createDefaultSave(), ...parsed, settings: { ...settings, language: normalizeLanguage(settings.language) } };
       }
+    }
+    const v2 = localStorage.getItem(V2_KEY);
+    if (v2) {
+      const parsed = JSON.parse(v2) as Partial<SaveData>;
+      const settings={...defaultSettings,...parsed.settings};
+      const migrated={...createDefaultSave(),...parsed,saveVersion:SAVE_VERSION,activeCaseId:null,activeGame:null,activeSceneGame:null,settings:{...settings,language:normalizeLanguage(settings.language)}};
+      saveProgress(migrated);
+      return migrated;
     }
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy) {
@@ -65,7 +70,7 @@ export const saveProgress = (save: SaveData): void => {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...save, saveVersion: SAVE_VERSION, lastPlayedAt: new Date().toISOString() })); } catch { /* storage can be unavailable */ }
 };
 
-export const clearActiveGame = (save: SaveData): SaveData => ({ ...save, activeCaseId: null, activeGame: null });
+export const clearActiveGame = (save: SaveData): SaveData => ({ ...save, activeCaseId: null, activeGame: null, activeSceneGame:null });
 
 export const recordCaseCompletion = (save: SaveData, mysteryCase: MysteryCase, completion: CaseCompletion): SaveData => {
   const newlyUnlocked = cats.filter(cat => cat.unlockRequirement.type === "completeCase" && cat.unlockRequirement.caseId === mysteryCase.id).map(cat => cat.id);

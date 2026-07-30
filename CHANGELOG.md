@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0
+
+- Rebuilt the case gameplay around variable-size overhead scene boards
+- Replaced numeric Sudoku and WHO/WHERE/WHAT guessing with cat placement deduction
+- Added typed scene, area, object, victim, suspect and constraint models
+- Added a UI-independent constraint evaluator, solver, hint engine and puzzle validator
+- Added candidate marks, touch placement, undo, redo, clear and placement checking
+- Added three multilingual scene cases and marked Cases 004–010 Coming Soon
+- Added V2 save migration that preserves settings, collection and completed records
+- Added responsive Scene, Suspects, Clues and Notes mobile navigation
+
 ## 2.0.1
 
 - Replaced the settings-only language value with a single `react-i18next` architecture

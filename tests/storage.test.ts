@@ -7,18 +7,19 @@ import type { MysteryCase } from "../app/types/game";
 
 describe("versioned storage", () => {
   beforeEach(()=>localStorage.clear());
-  it("migrates a valid V1 game without losing its board", () => {
+  it("safely clears an incompatible V1 active board", () => {
     const game=createCaseGame((casesData as MysteryCase[])[0]);
     const migrated=migrateLegacySave(game);
-    expect(migrated.saveVersion).toBe(2);
-    expect(migrated.activeGame?.puzzle).toEqual(game.puzzle);
+    expect(migrated.saveVersion).toBe(3);
+    expect(migrated.activeGame).toBeNull();
+    expect(migrated.activeSceneGame).toBeNull();
   });
   it("recovers safely from corrupt JSON", () => {
     localStorage.setItem(SAVE_KEY,"{broken");
     expect(loadSave()).toEqual(createDefaultSave());
   });
   it("fills missing settings with safe defaults", () => {
-    localStorage.setItem(SAVE_KEY,JSON.stringify({saveVersion:2,settings:{sound:false}}));
+    localStorage.setItem(SAVE_KEY,JSON.stringify({saveVersion:3,settings:{sound:false}}));
     const save=loadSave();
     expect(save.settings.sound).toBe(false);
     expect(save.settings.music).toBe(true);

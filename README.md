@@ -1,4 +1,22 @@
-# Pawprint Parlor
+# Pawprint Parlor — Cat Mystery v3.0.0
+
+Version 3 replaces the former numeric Sudoku case flow with a scene-configuration
+logic game. Select a suspect, place the cat on a walkable scene cell, use the
+multilingual constraints and candidate marks, then check all placements. The
+culprit is derived from the only suspect sharing the victim's closed area.
+
+V3 core modules:
+
+- `app/types/scene.ts` — scene, case, constraint and snapshot schemas
+- `app/engine/sceneConstraints.ts` — pure constraint and placement evaluation
+- `app/engine/sceneSolver.ts` — unique-solution solver and culprit derivation
+- `app/engine/sceneValidator.ts` — offline case validation report
+- `app/engine/hintEngine.ts` — four-level scene hints
+- `app/data/casesV3.ts` — three localized, deterministic cases
+
+V2 saves are read from `pawprint-parlor-save-v2`. Settings, collection unlocks,
+completed cases and best records are retained; the incompatible active Sudoku
+game is safely cleared and saved as V3.
 
 Pawprint Parlor is an original cozy cat mystery game. Players solve a uniquely generated Sudoku board, unlock witness notes, and identify the correct cat, location, and item through elimination.
 

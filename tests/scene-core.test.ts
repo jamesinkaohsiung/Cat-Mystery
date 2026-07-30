@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { casesV3 } from "../app/data/casesV3";
+import { diagonallyAdjacent, evaluateConstraint, orthogonallyAdjacent, placementObeysHardRules } from "../app/engine/sceneConstraints";
+import { findCulprit, solveScene } from "../app/engine/sceneSolver";
+import { validateCaseV3 } from "../app/engine/sceneValidator";
+import { cellId } from "../app/types/scene";
+import { createSceneGame, isSceneSolved, wrongPlacements } from "../app/engine/sceneGame";
+import { getSceneHint } from "../app/engine/hintEngine";
+
+describe("V3 scene logic core",()=>{
+ it("distinguishes beside from diagonal adjacency",()=>{
+  const a={row:1,column:1,tileType:"floor",areaId:"a",walkable:true,objectIds:[],tags:[]};
+  expect(orthogonallyAdjacent(a,{...a,row:1,column:2})).toBe(true);
+  expect(orthogonallyAdjacent(a,{...a,row:2,column:2})).toBe(false);
+  expect(diagonallyAdjacent(a,{...a,row:2,column:2})).toBe(true);
+ });
+ it.each(casesV3)("$id has one complete solution and one culprit",mysteryCase=>{
+  const report=validateCaseV3(mysteryCase);
+  expect(report.errors).toEqual([]);
+  expect(report.solutionCount).toBe(1);
+  expect(report.culpritId).toBe(mysteryCase.culpritId);
+  expect(solveScene(mysteryCase,2)).toEqual([mysteryCase.solution]);
+  expect(findCulprit(mysteryCase,mysteryCase.solution)).toBe(mysteryCase.culpritId);
+ });
+ it("rejects blocked, occupied, same-row and same-column placements",()=>{
+  const mysteryCase=casesV3[0];
+  expect(placementObeysHardRules(mysteryCase,{},"mimi",cellId(1,0))).toBe(false);
+  const placements={mimi:cellId(0,1)};
+  expect(placementObeysHardRules(mysteryCase,placements,"milo",cellId(0,2))).toBe(false);
+  expect(placementObeysHardRules(mysteryCase,placements,"milo",cellId(2,1))).toBe(false);
+  expect(placementObeysHardRules(mysteryCase,placements,"milo",cellId(1,2))).toBe(true);
+ });
+ it("evaluates every authored clue against its solution",()=>{
+  for(const mysteryCase of casesV3)for(const clue of mysteryCase.constraints)expect(evaluateConstraint(clue,mysteryCase,mysteryCase.solution),clue.id).toBe(true);
+ });
+ it("never completes a wrong placement and completes the full solution",()=>{
+  const mysteryCase=casesV3[0],game=createSceneGame(mysteryCase);
+  const wrong={...game,placements:{...mysteryCase.solution,mimi:cellId(0,2)}};
+  expect(wrongPlacements(mysteryCase,wrong)).toContain("mimi");
+  expect(isSceneSolved(mysteryCase,wrong)).toBe(false);
+  expect(isSceneSolved(mysteryCase,{...game,placements:mysteryCase.solution})).toBe(true);
+ });
+ it("level four hint only places the authored correct suspect",()=>{
+  const mysteryCase=casesV3[0],result=getSceneHint(mysteryCase,createSceneGame(mysteryCase),4);
+  expect(result.game.placements.mimi).toBe(mysteryCase.solution.mimi);
+ });
+ it("serializes placements and candidate marks for reload recovery",()=>{
+  const mysteryCase=casesV3[0],game=createSceneGame(mysteryCase);
+  game.placements.mimi=mysteryCase.solution.mimi;
+  game.candidateMatrix.milo[cellId(2,3)]="excluded";
+  expect(JSON.parse(JSON.stringify(game))).toEqual(game);
+ });
+});
