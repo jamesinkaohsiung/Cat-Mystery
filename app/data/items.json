@@ -1,0 +1,11 @@
+[
+  {"id":"fish-toy","name":"Fish Toy","icon":"🐟"},
+  {"id":"yarn-ball","name":"Yarn Ball","icon":"🧶"},
+  {"id":"bell","name":"Bell","icon":"🔔"},
+  {"id":"catnip","name":"Catnip","icon":"🌿"},
+  {"id":"laser-pointer","name":"Laser Pointer","icon":"🔴"},
+  {"id":"mouse-toy","name":"Mouse Toy","icon":"🐭"},
+  {"id":"feather-wand","name":"Feather Wand","icon":"🪶"},
+  {"id":"snack","name":"Snack","icon":"🍪"},
+  {"id":"cardboard-box","name":"Cardboard Box","icon":"📦"}
+]

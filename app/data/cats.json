@@ -1,0 +1,11 @@
+[
+  {"id":"mimi","name":"Mimi","color":"#E8A598","emoji":"🐱","trait":"愛整理線索的玳瑁貓"},
+  {"id":"milo","name":"Milo","color":"#D5A76F","emoji":"😺","trait":"總是充滿好奇心"},
+  {"id":"luna","name":"Luna","color":"#A9A5C7","emoji":"🐈‍⬛","trait":"喜歡月光與安靜角落"},
+  {"id":"oreo","name":"Oreo","color":"#7B716B","emoji":"😸","trait":"黑白相間的開心果"},
+  {"id":"coco","name":"Coco","color":"#B98168","emoji":"😽","trait":"聞得到任何零食"},
+  {"id":"tiger","name":"Tiger","color":"#DF9B4D","emoji":"🐯","trait":"勇敢但怕吸塵器"},
+  {"id":"nori","name":"Nori","color":"#657B6A","emoji":"🙀","trait":"擅長躲進紙箱"},
+  {"id":"mochi","name":"Mochi","color":"#EEC5C0","emoji":"😻","trait":"像麻糬一樣軟綿綿"},
+  {"id":"pudding","name":"Pudding","color":"#E9C76B","emoji":"😼","trait":"自稱名偵探的布丁貓"}
+]

@@ -1,0 +1,20 @@
+export type Entity = { id: string; name: string };
+export type Cat = Entity & { color: string; emoji: string; trait: string };
+export type Location = Entity & { icon: string; color: string };
+export type Item = Entity & { icon: string };
+export type Difficulty = "easy" | "medium" | "hard" | "expert";
+export type Answer = { catId: string; locationId: string; itemId: string };
+export type Clue = { id: string; text: string; kind: "cat" | "location" | "item" | "flavor" };
+export type CellNotes = Record<number, number[]>;
+export type GameSnapshot = {
+  puzzle: number[];
+  solution: number[];
+  board: number[];
+  notes: CellNotes;
+  answer: Answer;
+  clues: Clue[];
+  difficulty: Difficulty;
+  startedAt: number;
+  sudokuComplete: boolean;
+  selectedAnswer: Partial<Answer>;
+};

@@ -1,0 +1,11 @@
+[
+  {"id":"living-room","name":"Living Room","icon":"🛋️","color":"#D7B89C"},
+  {"id":"kitchen","name":"Kitchen","icon":"🍳","color":"#E6AFA7"},
+  {"id":"garden","name":"Garden","icon":"🌷","color":"#AFC69F"},
+  {"id":"bedroom","name":"Bedroom","icon":"🛏️","color":"#C7B7D7"},
+  {"id":"study","name":"Study","icon":"📚","color":"#C99C78"},
+  {"id":"balcony","name":"Balcony","icon":"☀️","color":"#F1C86B"},
+  {"id":"laundry","name":"Laundry","icon":"🫧","color":"#9CC9C8"},
+  {"id":"play-room","name":"Play Room","icon":"🧸","color":"#E6A5B4"},
+  {"id":"attic","name":"Attic","icon":"🕰️","color":"#AA927C"}
+]

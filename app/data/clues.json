@@ -1,0 +1,6 @@
+{
+  "catNotCulprit":["{cat} was napping when the mystery began.","A paw print proves {cat} is not the cat we seek.","{cat} has a perfect alibi."],
+  "locationNot":["The missing keepsake was not in the {location}.","No fresh paw prints were found in the {location}.","The {location} can be crossed off the map."],
+  "itemNot":["The mystery object was not the {item}.","No cat played with the {item} that afternoon.","The {item} stayed safely in its basket."],
+  "flavor":["A tiny paw print was found beside clue #{number}.","Someone heard a cheerful meow just before teatime.","The detective notebook smells faintly of catnip."]
+}

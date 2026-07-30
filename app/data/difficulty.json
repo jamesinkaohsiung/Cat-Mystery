@@ -1,0 +1,6 @@
+{
+  "easy":{"label":"Easy","clues":42},
+  "medium":{"label":"Medium","clues":36},
+  "hard":{"label":"Hard","clues":31},
+  "expert":{"label":"Expert","clues":27}
+}
