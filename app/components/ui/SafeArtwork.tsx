@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { LocalImage as Image } from "./LocalImage";
 import { useState } from "react";
 
 export function SafeArtwork({ className = "", fill = false, priority = false, sizes }: { className?: string; fill?: boolean; priority?: boolean; sizes?: string }) {

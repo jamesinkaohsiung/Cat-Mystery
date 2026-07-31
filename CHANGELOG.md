@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.3.0
+
+- Polished The Vanished Tuna as a public-showcase first case without changing Puzzle Core
+- Rewrote the Golden Case introduction, evidence, room terminology, and conclusion for concise human reading
+- Standardized every orthogonal object relationship on the same “beside” vocabulary
+- Added a compact scene-area legend and persistent furniture labels so logical landmarks are visible before clue interaction
+- Tuned placement and hint feedback to calm 170–200 ms motion
+- Disabled redundant runtime image optimization for pre-sized local WebP artwork, fixing Vinext preview failures
+- Improved animal-first wording throughout the Golden Case player flow
+
 ## 5.2.0
 
 - Promoted Case 001, The Vanished Tuna, as the V5.2 Golden Case

@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { LocalImage as Image } from "../ui/LocalImage";
 import { BookOpen, ChevronRight, FolderOpen, PawPrint, Play, Settings, Sparkles, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";

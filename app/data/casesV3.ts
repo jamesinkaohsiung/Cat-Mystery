@@ -22,14 +22,14 @@ const sceneCopy = {
   cafe: {
     title: text("The Vanished Tuna", "消失的鮪魚", "消えたマグロ"),
     description: text(
-      "The café doors had only just opened when the special tuna plate vanished. Rebuild everyone’s route through the café and discover who reached the evidence first.",
-      "貓咖才剛開門，今日限定的鮪魚餐盤就消失了。請還原每隻貓在店裡的動線，找出最先接近現場的嫌疑貓。",
-      "カフェの開店直後、特製マグロプレートが消えました。みんなの店内での動きを復元し、最初に現場へ近づいた猫を見つけましょう。",
+      "This morning, just as the Cat Café was preparing to open, the owner discovered that the display tuna had vanished. Rebuild every route and find who reached it first.",
+      "今天早上，Cat Café 正準備開門時，老闆發現展示用鮪魚不見了。請還原每條動線，找出最先接近現場的動物。",
+      "今朝、Cat Café の開店準備中に、展示用のマグロが消えていることに店主が気づきました。みんなの動線を復元し、最初に現場へ着いた動物を見つけましょう。",
     ),
     ending: text(
-      "Coco followed the pastry scent toward the windows, while every other route crossed farther south. That leaves Mimi as the only cat who could have reached the tuna before opening.",
-      "Coco 沿著甜點香氣走向窗邊，其他貓的動線都在更南側交錯。只有 Mimi 能在開門前抵達鮪魚餐盤。",
-      "Coco はお菓子の香りを追って窓辺へ向かい、ほかの猫の動線はさらに南で交差していました。開店前にマグロへ届いたのは Mimi だけです。",
+      "Case closed! Mimi was the only one who could reach the missing tuna before opening. The little detective had moved it somewhere safe for safekeeping.",
+      "案件結束！只有 Mimi 能在開門前接近失蹤的鮪魚。原來這位小偵探只是先把它移到安全的地方保管。",
+      "事件解決！開店前に消えたマグロへ近づけたのは Mimi だけでした。小さな探偵は、なくさないよう安全な場所へ移していたのです。",
     ),
   },
   house: {
@@ -64,10 +64,10 @@ const themeAreas: Record<"cafe" | "house" | "library", SceneArea[]> = {
   cafe: [
     { id: "evidence", name: text("Evidence Spot", "案發位置", "証拠地点"), closed: true, color: "#f7b7a3" },
     { id: "counter", name: text("Coffee Counter", "咖啡吧台", "コーヒーカウンター"), closed: true, color: "#f2c98d" },
-    { id: "window", name: text("Window Seats", "窗邊座位", "窓辺の席"), closed: true, color: "#f5dda4" },
-    { id: "play", name: text("Cat Play Corner", "貓咪遊戲角", "猫の遊び場"), closed: true, color: "#c9d8a5" },
-    { id: "lounge", name: text("Sunlit Lounge", "日光休息區", "日だまりラウンジ"), closed: true, color: "#efd4b6" },
-    { id: "courtyard", name: text("Leafy Courtyard", "綠意庭院", "緑の中庭"), closed: true, color: "#aecb91" },
+    { id: "window", name: text("Quiet Nook", "安靜角落", "静かな一角"), closed: true, color: "#f5dda4" },
+    { id: "play", name: text("Café Seating", "咖啡座", "カフェ席"), closed: true, color: "#c9d8a5" },
+    { id: "lounge", name: text("Play Lounge", "遊戲休息區", "プレイラウンジ"), closed: true, color: "#efd4b6" },
+    { id: "courtyard", name: text("Toy Corner", "玩具角落", "おもちゃコーナー"), closed: true, color: "#aecb91" },
   ],
   house: [
     { id: "evidence", name: text("Evidence Spot", "案發位置", "証拠地点"), closed: true, color: "#f7b7a3" },
@@ -170,11 +170,11 @@ function makeScene(
   const objects =
     theme === "cafe"
       ? [
-          object("window-bench", "window-bench", 0, 2, text("Window Bench", "長窗椅", "窓際ベンチ")),
-          object("coffee-counter", "coffee-counter", 1, 3, text("Coffee Counter", "咖啡櫃台", "コーヒーカウンター")),
-          object("round-table", "round-table", 2, 2, text("Round Table", "大圓桌", "丸テーブル")),
-          object("aquarium", "aquarium", 3, 5, text("Aquarium", "魚缸", "水槽")),
-          object("toy-basket", "toy-basket", 4, 4, text("Toy Basket", "玩具籃", "おもちゃかご")),
+          object("window-bench", "window-bench", 0, 2, text("🪟 Window Bench", "🪟 長窗椅", "🪟 窓際ベンチ")),
+          object("coffee-counter", "coffee-counter", 1, 3, text("☕ Coffee Counter", "☕ 咖啡櫃台", "☕ コーヒーカウンター")),
+          object("round-table", "round-table", 2, 2, text("🪑 Round Table", "🪑 大圓桌", "🪑 丸テーブル")),
+          object("aquarium", "aquarium", 3, 5, text("🐠 Aquarium", "🐠 魚缸", "🐠 水槽")),
+          object("toy-basket", "toy-basket", 4, 4, text("🧶 Toy Basket", "🧶 玩具籃", "🧶 おもちゃかご")),
         ]
       : theme === "house"
         ? [
@@ -213,9 +213,9 @@ function relationshipClues(
       otherId: south.id,
       direction: "north",
       clue: text(
-        `${north.name.en} crossed the room north of ${south.name.en}.`,
-        `${north.name.en} 經過的位置在 ${south.name.en} 的北側。`,
-        `${north.name.en} は ${south.name.en} より北側を通りました。`,
+        `${north.name.en} remembers staying on the north side of ${south.name.en}.`,
+        `${north.name.en} 記得自己一直待在 ${south.name.en} 的北側。`,
+        `${north.name.en} は ${south.name.en} の北側にいたことを覚えています。`,
       ),
     });
   }
@@ -292,9 +292,9 @@ function makeCase(config: {
         suspectId: "mimi",
         areaId: "evidence",
         clue: text(
-          "Mimi never left the little service nook where the empty tuna plate was found.",
-          "Mimi 一直待在發現鮪魚空盤的小服務區。",
-          "Mimi は空のマグロ皿が見つかった小さなサービス区画を離れませんでした。",
+          "Mimi spent the morning in the little evidence nook where the empty tuna plate was found.",
+          "Mimi 整個早上都待在發現鮪魚空盤的小案發區。",
+          "Mimi は空のマグロ皿が見つかった小さな証拠区画で朝を過ごしました。",
         ),
       },
       {
@@ -303,9 +303,9 @@ function makeCase(config: {
         suspectId: "oreo",
         areaId: "lounge",
         clue: text(
-          "Oreo watched the fish from the café lounge, not the leafy courtyard.",
-          "Oreo 在咖啡座看魚，沒有走進綠意庭院。",
-          "Oreo は緑の中庭ではなく、カフェラウンジから魚を眺めていました。",
+          "Oreo spent the afternoon in the play lounge, watching the fish from there.",
+          "Oreo 下午都待在遊戲休息區，從那裡看著魚兒。",
+          "Oreo は午後をプレイラウンジで過ごし、そこから魚を眺めていました。",
         ),
       },
       {
@@ -314,9 +314,9 @@ function makeCase(config: {
         areaId: "courtyard",
         count: 1,
         clue: text(
-          "Only one cat stepped into the leafy courtyard.",
-          "只有一隻貓走進綠意庭院。",
-          "緑の中庭へ入った猫は一匹だけでした。",
+          "Only one animal spent time in the toy corner.",
+          "只有一隻動物待過玩具角落。",
+          "おもちゃコーナーにいた動物は一匹だけでした。",
         ),
       },
     );
@@ -516,11 +516,11 @@ export const casesV3: CaseV3[] = [
       coco: { portrait: "/assets/animals/case-001/coco.webp", emoji: "🦊", species: "fox", accessory: "detective cap" },
     },
     lifestyle: [
-      { suspectId: "mimi", tag: "window-bench", objectType: "window-bench", clue: text("Mimi spent the morning beside the long window bench.", "Mimi 整個早上都待在長窗椅旁。", "Mimi は朝から長い窓際ベンチのそばにいました。") },
-      { suspectId: "milo", tag: "coffee-counter", objectType: "coffee-counter", clue: text("Milo waited beside the coffee counter, where its aroma lingered on his apron.", "Milo 待在咖啡櫃台旁，圍裙還留著咖啡香。", "Milo はコーヒーカウンターのそばにいて、エプロンには香りが残っていました。") },
-      { suspectId: "luna", tag: "round-table", objectType: "round-table", clue: text("Luna curled up beside the café's large round table.", "Luna 蜷在咖啡館的大圓桌旁。", "Luna はカフェの大きな丸テーブルのそばで丸くなっていました。") },
-      { suspectId: "oreo", tag: "aquarium-view", objectType: "aquarium", clue: text("Oreo sat beside the aquarium and watched its bubbles rise.", "Oreo 坐在魚缸旁，看著裡面的泡泡升起。", "Oreo は水槽のそばに座り、泡が昇るのを眺めていました。") },
-      { suspectId: "coco", tag: "toy-rug", objectType: "toy-basket", clue: text("Coco left a pawprint beside the yarn-filled toy basket.", "Coco 在裝滿毛線的玩具籃旁留下了腳印。", "Coco は毛糸の入ったおもちゃかごのそばに足跡を残しました。") },
+      { suspectId: "mimi", tag: "window-bench", objectType: "window-bench", clue: text("Mimi spent all morning resting beside the long window bench.", "Mimi 整個早上都在長窗椅旁休息。", "Mimi は朝からずっと長い窓際ベンチのそばで休んでいました。") },
+      { suspectId: "milo", tag: "coffee-counter", objectType: "coffee-counter", clue: text("Milo waited beside the coffee counter, and its aroma lingered on his apron.", "Milo 一直待在咖啡櫃台旁，圍裙上還留著咖啡香。", "Milo はコーヒーカウンターのそばで待っていて、エプロンには香りが残っていました。") },
+      { suspectId: "luna", tag: "round-table", objectType: "round-table", clue: text("Luna curled up for a nap beside the café's large round table.", "Luna 蜷在咖啡館的大圓桌旁打盹。", "Luna はカフェの大きな丸テーブルのそばで丸くなって眠っていました。") },
+      { suspectId: "oreo", tag: "aquarium-view", objectType: "aquarium", clue: text("Oreo sat beside the aquarium, quietly watching the bubbles rise.", "Oreo 靜靜坐在魚缸旁，看著泡泡升起。", "Oreo は水槽のそばに座り、泡が昇るのを静かに眺めていました。") },
+      { suspectId: "coco", tag: "toy-rug", objectType: "toy-basket", clue: text("Coco played beside the yarn-filled toy basket and left one tiny pawprint.", "Coco 在裝滿毛線的玩具籃旁玩耍，留下了一枚小腳印。", "Coco は毛糸の入ったおもちゃかごのそばで遊び、小さな足跡を一つ残しました。") },
     ],
     victimArea: "evidence",
     victim: { name: text("Missing Tuna Plate", "消失的鮪魚餐盤", "消えたマグロ皿"), emoji: "🐟" },

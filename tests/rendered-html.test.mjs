@@ -3,12 +3,13 @@ import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 test("release metadata and application shell are configured", async () => {
-  const [page, editorPage, layout, packageJson, vercel] = await Promise.all([
+  const [page, editorPage, layout, packageJson, vercel, nextConfig] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/editor/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../package.json", import.meta.url), "utf8"),
     readFile(new URL("../vercel.json", import.meta.url), "utf8"),
+    readFile(new URL("../next.config.ts", import.meta.url), "utf8"),
   ]);
 
   assert.match(page, /<ErrorBoundary><AppShell \/><\/ErrorBoundary>/);
@@ -16,9 +17,10 @@ test("release metadata and application shell are configured", async () => {
   assert.match(layout, /title:\s*"Pawprint Parlor"/);
   assert.match(editorPage, /PuzzleEditorPage/);
   assert.match(editorPage, /<EditorClient \/>/);
-  assert.match(packageJson, /"version":\s*"5\.2\.0"/);
+  assert.match(packageJson, /"version":\s*"5\.3\.0"/);
   assert.match(vercel, /"framework":\s*"nextjs"/);
   assert.match(vercel, /"buildCommand":\s*"next build"/);
+  assert.match(nextConfig, /images:\s*\{\s*unoptimized:\s*true\s*\}/);
   assert.doesNotMatch(`${page}${layout}`, /codex-preview|SkeletonPreview|Your site is taking shape/i);
 });
 

@@ -42,7 +42,7 @@ test("complete Case 001, reveal culprit, unlock Case 002, and switch scene langu
  await page.setViewportSize({width:1440,height:900});await enterCase(page);
  for(const [cat,target] of [["Mimi","r0c1"],["Milo","r1c2"],["Luna","r2c3"],["Oreo","r3c4"],["Coco","r4c5"]] as const){await page.locator(".suspects-side button").filter({hasText:cat}).click();await page.getByLabel(target).click()}
  await page.getByRole("button",{name:/Check Placements/}).click();
- await expect(page.getByText(/That leaves Mimi as the only/)).toBeVisible();
+ await expect(page.getByText(/Case closed! Mimi was the only/)).toBeVisible();
  await page.getByRole("main").getByRole("button",{name:"Home",exact:true}).click();await page.getByRole("button",{name:/Case Select/}).click();
  await expect(page.getByRole("button",{name:/The Midnight Crash/})).toBeEnabled();
  await page.getByLabel("Home",{exact:true}).click();await page.getByRole("button",{name:/Settings/}).click();

@@ -82,6 +82,17 @@ describe("V3 scene logic core",()=>{
   expect(archiveCount?.clue.en).toContain("two witnesses");
   expect(eitherOr?.clue.en).toContain("archives");
  });
+ it("uses concise, consistent spatial vocabulary in the Golden Case",()=>{
+  const golden=casesV3[0];
+  const objectClues=golden.constraints.filter(clue=>clue.type==="besideObject");
+  for(const clue of objectClues){
+   expect(clue.clue.en.toLowerCase()).toContain("beside");
+   expect(clue.clue["zh-TW"]).toContain("旁");
+   expect(clue.clue.ja).toContain("そば");
+  }
+  expect(golden.description.en).toContain("preparing to open");
+  expect(golden.successText.en).toMatch(/^Case closed!/);
+ });
  it("never completes a wrong placement and completes the full solution",()=>{
   const mysteryCase=casesV3[0],game=createSceneGame(mysteryCase);
   const wrong={...game,placements:{...mysteryCase.solution,mimi:cellId(0,2)}};

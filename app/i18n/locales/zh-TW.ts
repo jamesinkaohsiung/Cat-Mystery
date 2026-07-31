@@ -8,7 +8,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   "home.kicker":"每天都有新謎題","home.titleLead":"小小貓掌，","home.titleAccent":"大大謎團。","home.description":"完成溫馨的數獨棋盤、解鎖目擊筆記，幫助九隻好奇貓咪破解偵探館的每個案件。","home.continue":"繼續案件","home.begin":"展開冒險","home.caseSelect":"選擇案件","home.casesSolved":"已解案件","home.catsMet":"已認識貓咪","home.starsEarned":"獲得星星","home.artBadge":"溫馨的解謎冒險","home.newGame":"新遊戲","home.newGameHint":"選擇案件與難度","home.collection":"貓咪圖鑑","home.collectionHint":"認識你的偵探夥伴","home.settings":"設定","home.settingsHint":"音效、動畫與語言","home.credits":"製作名單","home.creditsHint":"關於這款原創遊戲",
   "settings.kicker":"設定","settings.title":"打造你的偵探館","settings.description":"偏好設定會儲存在這台裝置。","settings.sound":"音效","settings.soundHint":"按鈕、線索與成功音效","settings.music":"音樂","settings.musicHint":"柔和的偵探館背景音樂","settings.animations":"動畫","settings.animationsHint":"彈跳、彩紙與轉場","settings.language":"語言","settings.languageHint":"介面語言","settings.english":"English","settings.traditionalChinese":"繁體中文","settings.japanese":"日本語",
   "settings.reasoning":"推理協助","settings.reasoningHint":"只自動套用邏輯上安全的候選排除。","settings.manual":"手動","settings.assisted":"輔助",
-  "home.sceneDescription":"閱讀線索、把每隻貓配置到場景中，找出誰與受害者單獨相處。","newGame.sceneClues":"{{count}} 條起始線索",
+  "home.sceneDescription":"閱讀線索、把每隻動物配置到場景中，找出誰與受害者單獨相處。","newGame.sceneClues":"{{count}} 條起始線索",
   "newGame.kicker":"新的調查","newGame.title":"選擇你的步調","newGame.description":"你可以從檔案庫以任何難度重玩已解鎖案件。","newGame.givens":"{{count}} 個數獨提示數字","newGame.starMinutes":"三星時間為 {{count}} 分鐘",
   "difficulty.easy":"簡單","difficulty.medium":"普通","difficulty.hard":"困難","difficulty.expert":"專家",
   "cases.kicker":"案件檔案庫","cases.title":"選擇下一個謎團","cases.description":"每個案件都有專屬故事、答案與可重現的謎題。","cases.notPlayed":"尚未遊玩",
