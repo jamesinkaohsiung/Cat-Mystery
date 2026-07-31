@@ -91,15 +91,19 @@ const themeAreas: Record<"cafe" | "house" | "library", SceneArea[]> = {
 
 const portraits = Object.fromEntries(cats.map((cat) => [cat.id, cat.portrait]));
 
-const makeSuspects = (count: number): Suspect[] =>
+type CastOverride = { portrait: string; emoji: string; species: string; accessory: string };
+
+const makeSuspects = (count: number, cast?: Record<string, CastOverride>): Suspect[] =>
   cats.slice(0, count).map((cat) => ({
     id: cat.id,
     name: text(cat.name, cat.name, cat.name),
-    emoji: cat.emoji || "🐱",
-    portrait: portraits[cat.id],
+    emoji: cast?.[cat.id]?.emoji ?? cat.emoji ?? "🐱",
+    portrait: cast?.[cat.id]?.portrait ?? portraits[cat.id],
     color: cat.themeColor,
     attributes: {
       color: cat.color,
+      species: cast?.[cat.id]?.species ?? "cat",
+      accessory: cast?.[cat.id]?.accessory,
       personality: [cat.personality.toLowerCase()],
     },
   }));
@@ -166,10 +170,11 @@ function makeScene(
   const objects =
     theme === "cafe"
       ? [
-          object("coffee-machine", "coffee-machine", 0, 3, text("Coffee Machine", "咖啡機", "コーヒーマシン")),
-          object("window-table", "window-table", 1, 5, text("Window Table", "窗邊桌", "窓辺のテーブル")),
-          object("cat-tree", "cat-tree", 3, 1, text("Cat Tree", "貓跳台", "キャットタワー")),
-          object("fountain", "fountain", 4, 5, text("Courtyard Fountain", "庭院噴泉", "中庭の噴水")),
+          object("window-bench", "window-bench", 0, 2, text("Window Bench", "長窗椅", "窓際ベンチ")),
+          object("coffee-counter", "coffee-counter", 1, 3, text("Coffee Counter", "咖啡櫃台", "コーヒーカウンター")),
+          object("round-table", "round-table", 2, 2, text("Round Table", "大圓桌", "丸テーブル")),
+          object("aquarium", "aquarium", 3, 5, text("Aquarium", "魚缸", "水槽")),
+          object("toy-basket", "toy-basket", 4, 4, text("Toy Basket", "玩具籃", "おもちゃかご")),
         ]
       : theme === "house"
         ? [
@@ -184,6 +189,12 @@ function makeScene(
             object("evidence-table", "evidence-table", 4, 4, text("Evidence Table", "證物桌", "証拠の机")),
             object("archive-door", "archive-door", 4, 7, text("Archive Door", "書庫門", "書庫の扉")),
           ];
+  for (const sceneObject of objects) {
+    const occupied = cells.find((cell) => cellId(cell.row, cell.column) === sceneObject.cellId);
+    if (!occupied) continue;
+    occupied.objectIds.push(sceneObject.id);
+    if (theme === "cafe") occupied.walkable = false;
+  }
   return { cells, objects };
 }
 
@@ -237,12 +248,13 @@ function makeCase(config: {
   columns: number[];
   columnOrder: string[];
   directionCount: number;
-  lifestyle: { suspectId: string; tag: string; clue: LocalizedText }[];
+  lifestyle: { suspectId: string; tag: string; objectType?: string; clue: LocalizedText }[];
+  cast?: Record<string, CastOverride>;
   victimArea: string;
   victim: { name: LocalizedText; emoji: string };
   asset: string;
 }): CaseV3 {
-  const suspects = makeSuspects(config.count);
+  const suspects = makeSuspects(config.count, config.cast);
   const solution = Object.fromEntries(
     suspects.map((suspect, index) => [suspect.id, cellId(index, config.columns[index])]),
   );
@@ -253,17 +265,49 @@ function makeCase(config: {
   }
   const constraints: Constraint[] = [
     ...relationshipClues(suspects, config.columnOrder).slice(0, config.directionCount),
-    ...config.lifestyle.map((item) => ({
-      id: `scene-${item.suspectId}-${item.tag}`,
-      type: "onTag" as const,
-      suspectId: item.suspectId,
-      tag: item.tag,
-      clue: item.clue,
-    })),
+    ...config.lifestyle.map((item): Constraint =>
+      item.objectType
+        ? {
+            id: `scene-${item.suspectId}-${item.objectType}`,
+            type: "besideObject",
+            suspectId: item.suspectId,
+            objectType: item.objectType,
+            clue: item.clue,
+          }
+        : {
+            id: `scene-${item.suspectId}-${item.tag}`,
+            type: "onTag",
+            suspectId: item.suspectId,
+            tag: item.tag,
+            clue: item.clue,
+          },
+    ),
   ];
 
   if (config.theme === "cafe") {
     constraints.push(
+      {
+        id: "mimi-evidence-room",
+        type: "inArea",
+        suspectId: "mimi",
+        areaId: "evidence",
+        clue: text(
+          "Mimi never left the little service nook where the empty tuna plate was found.",
+          "Mimi 一直待在發現鮪魚空盤的小服務區。",
+          "Mimi は空のマグロ皿が見つかった小さなサービス区画を離れませんでした。",
+        ),
+      },
+      {
+        id: "oreo-lounge-room",
+        type: "inArea",
+        suspectId: "oreo",
+        areaId: "lounge",
+        clue: text(
+          "Oreo watched the fish from the café lounge, not the leafy courtyard.",
+          "Oreo 在咖啡座看魚，沒有走進綠意庭院。",
+          "Oreo は緑の中庭ではなく、カフェラウンジから魚を眺めていました。",
+        ),
+      },
       {
         id: "courtyard-count",
         type: "areaOccupancy",
@@ -464,12 +508,19 @@ export const casesV3: CaseV3[] = [
     columns: [1, 2, 3, 4, 5],
     columnOrder: ["mimi", "milo", "luna", "oreo", "coco"],
     directionCount: 2,
+    cast: {
+      mimi: { portrait: "/assets/animals/case-001/mimi.webp", emoji: "🐱", species: "cat", accessory: "coral neckerchief" },
+      milo: { portrait: "/assets/animals/case-001/milo.webp", emoji: "🐶", species: "dog", accessory: "teal bow tie" },
+      luna: { portrait: "/assets/animals/case-001/luna.webp", emoji: "🐰", species: "rabbit", accessory: "round glasses" },
+      oreo: { portrait: "/assets/animals/case-001/oreo.webp", emoji: "🐼", species: "panda", accessory: "green satchel" },
+      coco: { portrait: "/assets/animals/case-001/coco.webp", emoji: "🦊", species: "fox", accessory: "detective cap" },
+    },
     lifestyle: [
-      { suspectId: "mimi", tag: "window-bench", clue: text("Mimi spent the morning beneath the long window bench.", "Mimi 整個早上都待在長窗椅旁。", "Mimi は朝から長い窓際ベンチのそばにいました。") },
-      { suspectId: "milo", tag: "coffee-counter", clue: text("Milo still had the aroma of the coffee counter on his apron.", "Milo 的圍裙還留著咖啡櫃台的香氣。", "Milo のエプロンにはコーヒーカウンターの香りが残っていました。") },
-      { suspectId: "luna", tag: "round-table", clue: text("Luna curled up beside the café's large round table.", "Luna 蜷在咖啡館的大圓桌旁。", "Luna はカフェの大きな丸テーブルのそばで丸くなっていました。") },
-      { suspectId: "oreo", tag: "aquarium-view", clue: text("Oreo watched bubbles rise in the aquarium.", "Oreo 一直看著魚缸裡冒出的泡泡。", "Oreo は水槽の泡が昇るのを眺めていました。") },
-      { suspectId: "coco", tag: "toy-rug", clue: text("Coco left a pawprint beside the yarn on the toy rug.", "Coco 在玩具地毯的毛線旁留下了腳印。", "Coco はおもちゃラグの毛糸のそばに足跡を残しました。") },
+      { suspectId: "mimi", tag: "window-bench", objectType: "window-bench", clue: text("Mimi spent the morning beside the long window bench.", "Mimi 整個早上都待在長窗椅旁。", "Mimi は朝から長い窓際ベンチのそばにいました。") },
+      { suspectId: "milo", tag: "coffee-counter", objectType: "coffee-counter", clue: text("Milo waited beside the coffee counter, where its aroma lingered on his apron.", "Milo 待在咖啡櫃台旁，圍裙還留著咖啡香。", "Milo はコーヒーカウンターのそばにいて、エプロンには香りが残っていました。") },
+      { suspectId: "luna", tag: "round-table", objectType: "round-table", clue: text("Luna curled up beside the café's large round table.", "Luna 蜷在咖啡館的大圓桌旁。", "Luna はカフェの大きな丸テーブルのそばで丸くなっていました。") },
+      { suspectId: "oreo", tag: "aquarium-view", objectType: "aquarium", clue: text("Oreo sat beside the aquarium and watched its bubbles rise.", "Oreo 坐在魚缸旁，看著裡面的泡泡升起。", "Oreo は水槽のそばに座り、泡が昇るのを眺めていました。") },
+      { suspectId: "coco", tag: "toy-rug", objectType: "toy-basket", clue: text("Coco left a pawprint beside the yarn-filled toy basket.", "Coco 在裝滿毛線的玩具籃旁留下了腳印。", "Coco は毛糸の入ったおもちゃかごのそばに足跡を残しました。") },
     ],
     victimArea: "evidence",
     victim: { name: text("Missing Tuna Plate", "消失的鮪魚餐盤", "消えたマグロ皿"), emoji: "🐟" },

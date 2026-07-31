@@ -9,6 +9,6 @@ describe("scene viewport",()=>{
  it("keeps the zoom anchor stationary and clamps pan",()=>{expect(zoomAtPoint({scale:1,x:0,y:0},2,{x:100,y:100})).toEqual({scale:2,x:-100,y:-100});expect(clampPan({scale:1,x:-999,y:-999},{x:300,y:300},{x:400,y:400}).x).toBe(-148)});
 });
 describe("reasoning assistance",()=>{
- it("manual mode leaves authored candidates untouched",()=>{const game=createSceneGame(casesV3[0]);expect(game.candidateMatrix.mimi.r0c2).toBe("unknown")});
+ it("manual mode leaves walkable authored candidates untouched",()=>{const game=createSceneGame(casesV3[0]);expect(game.candidateMatrix.mimi.r0c3).toBe("unknown")});
  it("assisted mode excludes only candidates disproven by hard rules or a constraint",()=>{const game=createSceneGame(casesV3[0]),matrix=applySafeExclusions(casesV3[0],game);expect(matrix.mimi.r1c1).toBe("excluded");expect(Object.keys(game.placements)).toHaveLength(0)});
 });

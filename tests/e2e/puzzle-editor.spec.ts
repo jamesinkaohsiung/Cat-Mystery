@@ -36,7 +36,7 @@ test("scene tools, analyzer, replay, and journal remain independent", async ({ p
   await page.getByRole("button", { name: "Solver replay" }).click();
   await expect(page.getByText(/No logical replay|Step \d/)).toBeVisible();
   await page.getByRole("button", { name: "Detective journal" }).click();
-  await page.getByLabel("Mimi").fill("Check the window clue.");
+  await page.getByRole("textbox", { name: "🐱 Mimi" }).fill("Check the window clue.");
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem("cat-mystery-journal-v1:draft-v4")),

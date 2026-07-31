@@ -16,7 +16,7 @@ test("release metadata and application shell are configured", async () => {
   assert.match(layout, /title:\s*"Pawprint Parlor"/);
   assert.match(editorPage, /PuzzleEditorPage/);
   assert.match(editorPage, /<EditorClient \/>/);
-  assert.match(packageJson, /"version":\s*"5\.1\.0"/);
+  assert.match(packageJson, /"version":\s*"5\.2\.0"/);
   assert.match(vercel, /"framework":\s*"nextjs"/);
   assert.match(vercel, /"buildCommand":\s*"next build"/);
   assert.doesNotMatch(`${page}${layout}`, /codex-preview|SkeletonPreview|Your site is taking shape/i);

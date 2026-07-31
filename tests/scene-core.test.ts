@@ -6,6 +6,8 @@ import { validateCaseV3 } from "../app/engine/sceneValidator";
 import { cellId } from "../app/types/scene";
 import { createSceneGame, isSceneSolved, wrongPlacements } from "../app/engine/sceneGame";
 import { getSceneHint } from "../app/engine/hintEngine";
+import { manhattanDistance, objectOccupiedCellIds, sceneCellById } from "../app/lib/sceneSpatial";
+import { constraintReferences } from "../app/lib/constraintReferences";
 
 describe("V3 scene logic core",()=>{
  it("distinguishes beside from diagonal adjacency",()=>{
@@ -13,6 +15,31 @@ describe("V3 scene logic core",()=>{
   expect(orthogonallyAdjacent(a,{...a,row:1,column:2})).toBe(true);
   expect(orthogonallyAdjacent(a,{...a,row:2,column:2})).toBe(false);
   expect(diagonallyAdjacent(a,{...a,row:2,column:2})).toBe(true);
+ });
+ it("uses one spatial model for objects, rooms, adjacency, and victim distance",()=>{
+  const mysteryCase=casesV3[0];
+  const occupied=objectOccupiedCellIds(mysteryCase.scene);
+  for(const object of mysteryCase.scene.objects){
+   const cell=sceneCellById(mysteryCase.scene,object.cellId);
+   expect(occupied.has(object.cellId)).toBe(true);
+   expect(cell?.objectIds).toContain(object.id);
+   expect(cell?.walkable).toBe(false);
+  }
+  const aquarium=mysteryCase.scene.objects.find(object=>object.type==="aquarium")!;
+  const oreo=sceneCellById(mysteryCase.scene,mysteryCase.solution.oreo)!;
+  const aquariumCell=sceneCellById(mysteryCase.scene,aquarium.cellId)!;
+  expect(orthogonallyAdjacent(oreo,aquariumCell)).toBe(true);
+  const sameArea=mysteryCase.constraints.find(clue=>clue.id==="oreo-lounge-room")!;
+  expect(evaluateConstraint(sameArea,mysteryCase,mysteryCase.solution)).toBe(true);
+  const victim=sceneCellById(mysteryCase.scene,mysteryCase.victim.cellId)!;
+  expect(manhattanDistance(oreo,victim)).toBe(6);
+ });
+ it("extracts only explicit clue references without exposing answer cells",()=>{
+  const clue=casesV3[0].constraints.find(item=>item.id==="scene-oreo-aquarium")!;
+  const references=constraintReferences(clue);
+  expect([...references.suspectIds]).toEqual(["oreo"]);
+  expect([...references.objectTypes]).toEqual(["aquarium"]);
+  expect(references.areaIds.size).toBe(0);
  });
  it.each(casesV3)("$id has one complete solution and one culprit",mysteryCase=>{
   const report=validateCaseV3(mysteryCase);

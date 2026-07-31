@@ -1,5 +1,6 @@
-import type { CellId, SceneCell } from "../../types/scene";
+import type { CellId } from "../../types/scene";
 import { cellId } from "../../types/scene";
+import { diagonallyAdjacent, manhattanDistance, orthogonallyAdjacent } from "../../lib/sceneSpatial";
 import type {
   ConstraintExpression,
   ConstraintLeaf,
@@ -23,12 +24,6 @@ const victimCell = (puzzle: PuzzleDefinition) =>
     (cell) => cellId(cell.row, cell.column) === puzzle.victim.cellId,
   );
 
-const orthogonal = (a: SceneCell, b: SceneCell) =>
-  Math.abs(a.row - b.row) + Math.abs(a.column - b.column) === 1;
-const diagonal = (a: SceneCell, b: SceneCell) =>
-  Math.abs(a.row - b.row) === 1 && Math.abs(a.column - b.column) === 1;
-const distance = (a: SceneCell, b: SceneCell) =>
-  Math.abs(a.row - b.row) + Math.abs(a.column - b.column);
 const stringArg = (leaf: ConstraintLeaf, name: string) => String(leaf.args[name] ?? "");
 const numberArg = (leaf: ConstraintLeaf, name: string) => Number(leaf.args[name]);
 
@@ -58,7 +53,7 @@ const predicateHandlers: Record<ConstraintLeaf["operator"], PredicateHandler> = 
         (cell) => cellId(cell.row, cell.column) === object.cellId,
       );
       return Boolean(
-        target && (leaf.args.diagonal ? diagonal(subject, target) : orthogonal(subject, target)),
+        target && (leaf.args.diagonal ? diagonallyAdjacent(subject, target) : orthogonallyAdjacent(subject, target)),
       );
     });
   },
@@ -67,8 +62,8 @@ const predicateHandlers: Record<ConstraintLeaf["operator"], PredicateHandler> = 
     const other = cellAt(puzzle, placement, stringArg(leaf, "otherId"));
     return subject && other
       ? leaf.args.diagonal
-        ? diagonal(subject, other)
-        : orthogonal(subject, other)
+        ? diagonallyAdjacent(subject, other)
+        : orthogonallyAdjacent(subject, other)
       : undefined;
   },
   sameArea: (leaf, { puzzle, placement }) => {
@@ -99,7 +94,7 @@ const predicateHandlers: Record<ConstraintLeaf["operator"], PredicateHandler> = 
   distance: (leaf, { puzzle, placement }) => {
     const subject = cellAt(puzzle, placement, stringArg(leaf, "subjectId"));
     const other = cellAt(puzzle, placement, stringArg(leaf, "otherId"));
-    return subject && other ? distance(subject, other) === numberArg(leaf, "distance") : undefined;
+    return subject && other ? manhattanDistance(subject, other) === numberArg(leaf, "distance") : undefined;
   },
   areaOccupancy: (leaf, { puzzle, placement }) => {
     if (Object.keys(placement).length < puzzle.suspects.length) return undefined;
@@ -115,7 +110,7 @@ const predicateHandlers: Record<ConstraintLeaf["operator"], PredicateHandler> = 
     const other = cellAt(puzzle, placement, stringArg(leaf, "otherId"));
     const victim = victimCell(puzzle);
     return subject && other && victim
-      ? distance(subject, victim) < distance(other, victim)
+      ? manhattanDistance(subject, victim) < manhattanDistance(other, victim)
       : undefined;
   },
   aloneInArea: (leaf, { puzzle, placement }) => {

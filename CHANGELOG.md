@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.2.0
+
+- Promoted Case 001, The Vanished Tuna, as the V5.2 Golden Case
+- Added an original five-animal Q-style cast: cat, dog, rabbit, panda, and fox
+- Made furniture occupancy, walkable cells, room areas, clue highlighting, and solver evaluation share the same Scene Model
+- Replaced Golden Case hidden scene tags with structured `besideObject` and room constraints whose multilingual copy matches their exact meaning
+- Centralized Manhattan distance, orthogonal adjacency, diagonal adjacency, scene-cell lookup, and object occupancy helpers
+- Added interactive evidence highlighting without revealing valid answer positions
+- Added a modeled fallback board for missing scene artwork
+- Added explicit individual-removal feedback while preserving candidate notes and Undo/Redo history
+- Expanded regression coverage for fixed board geometry, object alignment, spatial semantics, clue references, removal history, and artwork fallback
+
 ## 5.1.0
 
 - Replaced all three case backgrounds with original flat 90-degree top-down scene art

@@ -1,9 +1,9 @@
-import type { CaseV3, CellId, Constraint, PlacementState, SceneCell } from "../types/scene";
+import type { CaseV3, CellId, Constraint, PlacementState } from "../types/scene";
 import { cellId } from "../types/scene";
+import { diagonallyAdjacent, manhattanDistance, orthogonallyAdjacent } from "../lib/sceneSpatial";
 
 const position=(mysteryCase:CaseV3,placements:PlacementState,id:string)=>{const target=placements[id];return target?mysteryCase.scene.cells.find(cell=>cellId(cell.row,cell.column)===target):undefined};
-export const orthogonallyAdjacent=(a:SceneCell,b:SceneCell)=>Math.abs(a.row-b.row)+Math.abs(a.column-b.column)===1;
-export const diagonallyAdjacent=(a:SceneCell,b:SceneCell)=>Math.abs(a.row-b.row)===1&&Math.abs(a.column-b.column)===1;
+export { orthogonallyAdjacent, diagonallyAdjacent };
 export function evaluateConstraint(constraint:Constraint,mysteryCase:CaseV3,placements:PlacementState):boolean|undefined{
  const at=(id:string)=>position(mysteryCase,placements,id), subject="suspectId" in constraint?at(constraint.suspectId):undefined;
  switch(constraint.type){
@@ -18,7 +18,7 @@ export function evaluateConstraint(constraint:Constraint,mysteryCase:CaseV3,plac
   case"sameArea":{const a=at(constraint.subjectId),b=at(constraint.otherId);if(!a||!b)return undefined;const result=a.areaId===b.areaId;return constraint.negated?!result:result}
   case"aloneInArea":{if(!subject)return undefined;return Object.keys(placements).filter(id=>id!==constraint.suspectId&&at(id)?.areaId===subject.areaId).length===0}
   case"areaOccupancy":return Object.keys(placements).length<mysteryCase.suspects.length?undefined:Object.keys(placements).filter(id=>at(id)?.areaId===constraint.areaId).length===constraint.count;
-  case"closerToVictim":{const a=at(constraint.subjectId),b=at(constraint.otherId),v=mysteryCase.scene.cells.find(cell=>cellId(cell.row,cell.column)===mysteryCase.victim.cellId);return a&&b&&v?Math.abs(a.row-v.row)+Math.abs(a.column-v.column)<Math.abs(b.row-v.row)+Math.abs(b.column-v.column):undefined}
+  case"closerToVictim":{const a=at(constraint.subjectId),b=at(constraint.otherId),v=mysteryCase.scene.cells.find(cell=>cellId(cell.row,cell.column)===mysteryCase.victim.cellId);return a&&b&&v?manhattanDistance(a,v)<manhattanDistance(b,v):undefined}
   case"eitherOr":{const left=evaluateConstraint(constraint.left,mysteryCase,placements),right=evaluateConstraint(constraint.right,mysteryCase,placements);return left===undefined||right===undefined?undefined:left!==right}
   case"attributeInArea":{if(Object.keys(placements).length<mysteryCase.suspects.length)return undefined;const count=mysteryCase.suspects.filter(suspect=>{const value=suspect.attributes[constraint.attribute];return (Array.isArray(value)?value.includes(constraint.value):value===constraint.value)&&at(suspect.id)?.areaId===constraint.areaId}).length;const result=count===(constraint.count??1);return constraint.negated?!result:result}
  }
