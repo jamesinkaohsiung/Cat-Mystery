@@ -24,11 +24,13 @@ describe("V3 scene logic core",()=>{
   expect(mysteryCase.constraints.every(clue=>clue.clue.en&&clue.clue["zh-TW"]&&clue.clue.ja)).toBe(true);
  },10000);
  it("meets V5 clue depth targets without coordinate giveaway clues",()=>{
-  const ranges=[[6,10],[10,14],[14,20]] as const;
+  const ranges=[[6,10],[10,14],[12,18]] as const;
   casesV3.forEach((mysteryCase,index)=>{
    expect(mysteryCase.constraints.length).toBeGreaterThanOrEqual(ranges[index][0]);
    expect(mysteryCase.constraints.length).toBeLessThanOrEqual(ranges[index][1]);
    expect(mysteryCase.constraints.some(clue=>clue.type==="inRow"||clue.type==="inColumn")).toBe(false);
+   const directionCount=mysteryCase.constraints.filter(clue=>clue.type==="relativeDirection").length;
+   expect(directionCount/mysteryCase.constraints.length).toBeLessThanOrEqual(.3);
   });
   expect(new Set(casesV3[1].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(3);
   expect(new Set(casesV3[2].constraints.map(c=>c.type)).size).toBeGreaterThanOrEqual(5);

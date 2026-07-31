@@ -48,14 +48,14 @@ const sceneCopy = {
   library: {
     title: text("The Silent Bookmark", "寂靜書庫的書籤", "静かな書庫のしおり"),
     description: text(
-      "A rare brass bookmark disappeared between the final bell and closing time. Seven quiet witnesses left only relationships, distances, and room counts behind.",
-      "閉館鐘響後，一枚珍貴的黃銅書籤不見了。七位安靜的目擊者只留下彼此位置、距離與房間數量的線索。",
-      "閉館の鐘から戸締まりまでの間に、貴重な真鍮のしおりが消えました。七人の目撃者が残したのは位置関係、距離、部屋の人数だけです。",
+      "A rare brass bookmark disappeared between the final bell and closing time. Six quiet witnesses left only relationships, distances, and room counts behind.",
+      "閉館鐘響後，一枚珍貴的黃銅書籤不見了。六位安靜的目擊者只留下彼此位置、距離與房間數量的線索。",
+      "閉館の鐘から戸締まりまでの間に、貴重な真鍮のしおりが消えました。六人の目撃者が残したのは位置関係、距離、部屋の人数だけです。",
     ),
     ending: text(
-      "The archive count, the either-or statement, and the complete north–west ordering leave one route untouched: Mimi reached the evidence table alone.",
-      "書庫人數、二選一證詞與完整的南北東西順序交叉後，只剩一條可能動線：Mimi 獨自抵達了證物桌。",
-      "書庫の人数、二者択一の証言、南北と東西の順序を重ねると、残る経路は一つ。Mimi だけが証拠の机へ到達しました。",
+      "The archive count, the key near the collection, and the bookmarks around the reading tables leave one route untouched: Mimi reached the evidence table alone.",
+      "收藏書庫的人數、鑰匙聲與閱讀桌旁的書籤彼此吻合，只剩唯一動線：Mimi 獨自抵達證物桌。",
+      "収蔵書庫の人数、鍵の音、閲覧テーブルのしおりを重ねると一つの経路だけが残り、Mimi だけが証拠の机へ到達しました。",
     ),
   },
 };
@@ -236,6 +236,8 @@ function makeCase(config: {
   theme: "cafe" | "house" | "library";
   columns: number[];
   columnOrder: string[];
+  directionCount: number;
+  lifestyle: { suspectId: string; tag: string; clue: LocalizedText }[];
   victimArea: string;
   victim: { name: LocalizedText; emoji: string };
   asset: string;
@@ -245,21 +247,23 @@ function makeCase(config: {
     suspects.map((suspect, index) => [suspect.id, cellId(index, config.columns[index])]),
   );
   const scene = makeScene(config.theme, config.size, config.victimArea);
-  const constraints = relationshipClues(suspects, config.columnOrder);
+  for (const lifestyle of config.lifestyle) {
+    const target = scene.cells.find((cell) => cellId(cell.row, cell.column) === solution[lifestyle.suspectId]);
+    target?.tags.push(lifestyle.tag);
+  }
+  const constraints: Constraint[] = [
+    ...relationshipClues(suspects, config.columnOrder).slice(0, config.directionCount),
+    ...config.lifestyle.map((item) => ({
+      id: `scene-${item.suspectId}-${item.tag}`,
+      type: "onTag" as const,
+      suspectId: item.suspectId,
+      tag: item.tag,
+      clue: item.clue,
+    })),
+  ];
 
   if (config.theme === "cafe") {
     constraints.push(
-      {
-        id: "mimi-near-north-window",
-        type: "onTag",
-        suspectId: "mimi",
-        tag: "north-window",
-        clue: text(
-          "Mimi's route passed directly beneath the café's north windows.",
-          "Mimi 的動線經過咖啡館北側窗戶正下方。",
-          "Mimi の動線はカフェ北側の窓のすぐ下を通りました。",
-        ),
-      },
       {
         id: "courtyard-count",
         type: "areaOccupancy",
@@ -360,6 +364,17 @@ function makeCase(config: {
           "Oreo と Tiger はどちらも書庫エリアを通った。",
         ),
       },
+      {
+        id: "luna-coco-reading-room",
+        type: "sameArea",
+        subjectId: "luna",
+        otherId: "coco",
+        clue: text(
+          "Luna and Coco both remember the warm wooden floor of the reading hall.",
+          "Luna 與 Coco 都記得閱覽區溫暖的木地板。",
+          "Luna と Coco はどちらも閲覧室の温かな木の床を覚えています。",
+        ),
+      },
     );
   }
 
@@ -393,34 +408,34 @@ function makeCase(config: {
       {
         level: 1,
         text: text(
-          "Begin by linking the north–south statements into one route.",
-          "先把所有南北關係串成一條完整動線。",
-          "まず南北関係の証言を一つの経路につなげましょう。",
+          "Begin with the everyday detail that names a visible piece of furniture.",
+          "先找出提到畫面中明顯家具的生活化證詞。",
+          "まず、画面で見つけやすい家具に触れた日常の証言から始めましょう。",
         ),
       },
       {
         level: 2,
         text: text(
-          "Now cross that route with the west–east statements.",
-          "接著把這條動線與東西關係交叉比對。",
-          "次に、その経路を東西関係の証言と交差させましょう。",
+          "Cross-check that scene detail with room counts and relationships between cats.",
+          "再把場景細節與房間數量、貓咪之間的關係交叉比對。",
+          "その場面の手がかりを、部屋の人数と猫同士の関係に照らし合わせましょう。",
         ),
       },
       {
         level: 3,
         text: text(
-          "The extreme north-west route belongs to only one cat.",
-          "最北且最西的動線只可能屬於一隻貓。",
-          "最も北西の経路に当てはまる猫は一匹だけです。",
+          "Remember: no two cats can share the same horizontal or vertical route.",
+          "別忘了：任兩隻貓都不能位於相同的橫向或縱向動線。",
+          "同じ横方向・縦方向の経路を二匹の猫が共有することはできません。",
         ),
         suspectId: "mimi",
       },
       {
         level: 4,
         text: text(
-          "Mimi must occupy the north-west open route cell.",
-          "Mimi 必須位於可通行區域最西北的格位。",
-          "Mimi は通行可能な経路の最北西に置かれます。",
+          "Mimi's furniture clue and the route rule leave only this spot.",
+          "Mimi 的家具線索配合動線規則後，只剩這個位置。",
+          "Mimi の家具の手がかりと経路ルールを合わせると、この場所だけが残ります。",
         ),
         suspectId: "mimi",
         cellId: solution.mimi,
@@ -448,6 +463,14 @@ export const casesV3: CaseV3[] = [
     theme: "cafe",
     columns: [1, 2, 3, 4, 5],
     columnOrder: ["mimi", "milo", "luna", "oreo", "coco"],
+    directionCount: 2,
+    lifestyle: [
+      { suspectId: "mimi", tag: "window-bench", clue: text("Mimi spent the morning beneath the long window bench.", "Mimi 整個早上都待在長窗椅旁。", "Mimi は朝から長い窓際ベンチのそばにいました。") },
+      { suspectId: "milo", tag: "coffee-counter", clue: text("Milo still had the aroma of the coffee counter on his apron.", "Milo 的圍裙還留著咖啡櫃台的香氣。", "Milo のエプロンにはコーヒーカウンターの香りが残っていました。") },
+      { suspectId: "luna", tag: "round-table", clue: text("Luna curled up beside the café's large round table.", "Luna 蜷在咖啡館的大圓桌旁。", "Luna はカフェの大きな丸テーブルのそばで丸くなっていました。") },
+      { suspectId: "oreo", tag: "aquarium-view", clue: text("Oreo watched bubbles rise in the aquarium.", "Oreo 一直看著魚缸裡冒出的泡泡。", "Oreo は水槽の泡が昇るのを眺めていました。") },
+      { suspectId: "coco", tag: "toy-rug", clue: text("Coco left a pawprint beside the yarn on the toy rug.", "Coco 在玩具地毯的毛線旁留下了腳印。", "Coco はおもちゃラグの毛糸のそばに足跡を残しました。") },
+    ],
     victimArea: "evidence",
     victim: { name: text("Missing Tuna Plate", "消失的鮪魚餐盤", "消えたマグロ皿"), emoji: "🐟" },
     asset: "/assets/scenes/case-001-cat-cafe.webp",
@@ -461,6 +484,14 @@ export const casesV3: CaseV3[] = [
     theme: "house",
     columns: [1, 3, 2, 4, 6, 5],
     columnOrder: ["mimi", "luna", "milo", "oreo", "tiger", "coco"],
+    directionCount: 3,
+    lifestyle: [
+      { suspectId: "mimi", tag: "bedside", clue: text("Mimi found a loose petal beside the bedroom rug.", "Mimi 在臥室地毯旁發現一片花瓣。", "Mimi は寝室のラグのそばで花びらを見つけました。") },
+      { suspectId: "milo", tag: "kitchen-door", clue: text("Milo heard the kettle from the kitchen doorway.", "Milo 在廚房門口聽見水壺聲。", "Milo はキッチンの入口でやかんの音を聞きました。") },
+      { suspectId: "luna", tag: "hall-runner", clue: text("Luna's fur was caught on the little hallway runner.", "走廊的小地毯上勾到了一撮 Luna 的毛。", "廊下の小さなラグに Luna の毛が引っかかっていました。") },
+      { suspectId: "oreo", tag: "dining-chair", clue: text("Oreo remembers a dining chair scraping across the floor.", "Oreo 記得餐椅刮過地板的聲音。", "Oreo は食卓の椅子が床をこする音を覚えています。") },
+      { suspectId: "coco", tag: "workbench", clue: text("A dab of workshop grease was found on Coco's paw.", "Coco 的腳掌沾到了一點工作檯油漬。", "Coco の肉球には作業台の油が少し付いていました。") },
+    ],
     victimArea: "evidence",
     victim: { name: text("Broken Flowerpot", "摔碎的花盆", "割れた植木鉢"), emoji: "🪴" },
     asset: "/assets/scenes/case-002-family-house.webp",
@@ -474,6 +505,14 @@ export const casesV3: CaseV3[] = [
     theme: "library",
     columns: [1, 3, 2, 5, 4, 6],
     columnOrder: ["mimi", "luna", "milo", "coco", "oreo", "tiger"],
+    directionCount: 3,
+    lifestyle: [
+      { suspectId: "mimi", tag: "reception-rug", clue: text("Mimi noticed a bent corner on the reception rug.", "Mimi 注意到接待區地毯翹起了一角。", "Mimi は受付のラグの角がめくれていることに気づきました。") },
+      { suspectId: "milo", tag: "shelf-cart", clue: text("Milo returned a book to the cart beside the tall shelves.", "Milo 把書放回高書架旁的推車。", "Milo は背の高い本棚のそばのカートへ本を戻しました。") },
+      { suspectId: "luna", tag: "reading-lamp", clue: text("Luna dozed beneath the warm reading lamp.", "Luna 在溫暖的閱讀燈下打盹。", "Luna は暖かな読書灯の下でうとうとしていました。") },
+      { suspectId: "oreo", tag: "archive-key", clue: text("Oreo heard a tiny key turn near the archive collection.", "Oreo 聽見收藏書庫附近傳來鑰匙轉動聲。", "Oreo は収蔵書庫の近くで小さな鍵が回る音を聞きました。") },
+      { suspectId: "coco", tag: "central-reading-table", clue: text("Coco left a bookmark beside the central reading table.", "Coco 在中央閱讀桌旁留下一枚書籤。", "Coco は中央の閲覧テーブルのそばにしおりを残しました。") },
+    ],
     victimArea: "evidence",
     victim: { name: text("Rare Brass Bookmark", "珍貴的黃銅書籤", "貴重な真鍮のしおり"), emoji: "🔖" },
     asset: "/assets/scenes/case-003-library.webp",

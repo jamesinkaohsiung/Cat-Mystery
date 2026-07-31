@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.1.0
+
+- Replaced all three case backgrounds with original flat 90-degree top-down scene art
+- Locked every board row, column, and token to fixed geometry so placement cannot resize cells
+- Added direct per-cat removal from both the suspect tray and the placed scene token
+- Rebalanced direction clues to 30% or less in every authored case
+- Added story-like furniture, room, object, count, distance, relationship, and either/or evidence
+- Reworked progressive hints around visible scene evidence and the explicit route rule
+- Added regression coverage for direction ratios, unique solutions, fixed placement behavior, and individual removal
+
 ## 5.0.0
 
 - Reworked the player experience around three original illustrated scenes: Cat Café, Family House, and Library

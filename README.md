@@ -1,4 +1,4 @@
-# Cat Mystery · Puzzle Platform v5.0.0
+# Cat Mystery · Puzzle Platform v5.1.0
 
 Cat Mystery is an original scene-based deduction game and puzzle-authoring
 platform. Players place every cat in a walkable scene cell, use fair constraints
